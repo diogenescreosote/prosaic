@@ -153,8 +153,13 @@ def test_sample_fill_renders_without_overflow_and_writes_the_answer_sheet(tmp_pa
     assert len(PdfReader(str(out)).pages) == 3
     assert probe.has_no_form_layer(out)
     text = probe.all_text(out)
-    for value in ("Example Charitable Corp", "00-0000000", "01152026", "B90",
-                  "Secretary, Chief Financial Officer and Director"):
+    for value in (
+        "Example Charitable Corp",
+        "00-0000000",
+        "01152026",
+        "B90",
+        "Secretary, Chief Financial Officer and Director",
+    ):
         assert value in text, value
     # Sheet-only answers have no place on the 2014 PDF and are not drawn.
     assert "homework club" not in text
@@ -168,9 +173,15 @@ def test_sample_fill_renders_without_overflow_and_writes_the_answer_sheet(tmp_pa
     assert "Line 1a. Full name of organization\n    Example Charitable Corp" in body
     assert "Line 1b. Care of name\n    Robin Careof" in body
     assert SAMPLE["activity_description"] in body
-    assert "Line 5. Attempting to influence legislation. Do you or will you attempt to influence legislation?\n    No" in body
+    assert (
+        "Line 5. Attempting to influence legislation. Do you or will you attempt to influence legislation?\n    No"
+        in body
+    )
     assert "Line 3. Exempt purposes (check all that apply)\n    Educational" in body
-    assert "Line 2a. Public charity: meets the section 170(b)(1)(A)(vi) public support test (509(a)(1))\n    Checked" in body
+    assert (
+        "Line 2a. Public charity: meets the section 170(b)(1)(A)(vi) public support test (509(a)(1))\n    Checked"
+        in body
+    )
     assert "Penalties-of-perjury declaration\n    Not checked" in body
     assert "Part IV. Foundation Classification" in body
     # Pay.gov numbering, not the 2014 PDF's: line 1 of Part III is the
@@ -180,9 +191,16 @@ def test_sample_fill_renders_without_overflow_and_writes_the_answer_sheet(tmp_pa
 
 
 def test_format_limits_are_reported(tmp_path):
-    res = form_fill.fill(FORM, tmp_path / "x.pdf",
-                         data={"ein": "000000000", "tax_year_end_month": "13",
-                               "formation_date": "2026-01-15", "ntee_code": "b9"})
+    res = form_fill.fill(
+        FORM,
+        tmp_path / "x.pdf",
+        data={
+            "ein": "000000000",
+            "tax_year_end_month": "13",
+            "formation_date": "2026-01-15",
+            "ntee_code": "b9",
+        },
+    )
     joined = "\n".join(res.warnings)
     for name in ("ein", "tax_year_end_month", "formation_date", "ntee_code"):
         assert f"field '{name}'" in joined, name
@@ -190,17 +208,24 @@ def test_format_limits_are_reported(tmp_path):
 
 def test_yes_and_no_together_fail(tmp_path):
     with pytest.raises(ValueError, match="exactly one"):
-        form_fill.fill(FORM, tmp_path / "x.pdf",
-                       data={"legislation_yes": True, "legislation_no": True})
+        form_fill.fill(
+            FORM, tmp_path / "x.pdf", data={"legislation_yes": True, "legislation_no": True}
+        )
 
 
 def test_part_v_allows_none_or_one_but_not_both(tmp_path):
-    form_fill.fill(FORM, tmp_path / "none.pdf",
-                   data={"reinstatement_section4": False, "reinstatement_section7": False})
+    form_fill.fill(
+        FORM,
+        tmp_path / "none.pdf",
+        data={"reinstatement_section4": False, "reinstatement_section7": False},
+    )
     form_fill.fill(FORM, tmp_path / "one.pdf", data={"reinstatement_section7": True})
     with pytest.raises(ValueError, match="at most one"):
-        form_fill.fill(FORM, tmp_path / "both.pdf",
-                       data={"reinstatement_section4": True, "reinstatement_section7": True})
+        form_fill.fill(
+            FORM,
+            tmp_path / "both.pdf",
+            data={"reinstatement_section4": True, "reinstatement_section7": True},
+        )
 
 
 def test_info_shows_the_pay_gov_notice(monkeypatch, capsys):
@@ -221,7 +246,9 @@ def test_a_descriptor_without_answer_sheet_writes_none(tmp_path):
 
 
 def test_answer_sheet_rejects_a_row_naming_an_unknown_field(desc):
-    broken = {**desc, "answer_sheet": {"rows": [{"part": "I", "line": "1a",
-                                                  "question": "q", "field": "nope"}]}}
+    broken = {
+        **desc,
+        "answer_sheet": {"rows": [{"part": "I", "line": "1a", "question": "q", "field": "nope"}]},
+    }
     with pytest.raises(ValueError, match="unknown field 'nope'"):
         form_fill.render_answer_sheet(broken, {}, {})

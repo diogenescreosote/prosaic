@@ -139,7 +139,9 @@ def test_an_act_dated_after_its_entry_is_a_plan(tmp_path: Path) -> None:
 
 def test_the_scaffolded_template_is_well_formed(tmp_path: Path) -> None:
     """Its worked example sits in a fence, so it is not entry J-0001."""
-    text = (REPO_ROOT / "templates" / "entity" / "assets" / "JOURNAL.md").read_text(encoding="utf-8")
+    text = (REPO_ROOT / "templates" / "entity" / "assets" / "JOURNAL.md").read_text(
+        encoding="utf-8"
+    )
     proc = form(tmp_path, text)
     assert proc.returncode == 0, proc.stderr
     assert "0 entries" in proc.stdout
