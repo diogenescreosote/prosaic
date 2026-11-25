@@ -7,6 +7,10 @@ the vote and the paper), and nothing once written silently changes (so
 the journal can be relied on as a record). These tests pin both: the
 form check, the append-only check against HEAD, and the commit-msg
 gate that refuses an unannotated edit unless the human overrides.
+
+The journal lives at assets/JOURNAL.md; older matters keep it at the
+root as JOURNAL.md, which is still read. Most tests below use the old
+root path (the fallback); the move tests pin the move between them.
 """
 
 from __future__ import annotations
@@ -135,7 +139,7 @@ def test_an_act_dated_after_its_entry_is_a_plan(tmp_path: Path) -> None:
 
 def test_the_scaffolded_template_is_well_formed(tmp_path: Path) -> None:
     """Its worked example sits in a fence, so it is not entry J-0001."""
-    text = (REPO_ROOT / "templates" / "entity" / "JOURNAL.md").read_text(encoding="utf-8")
+    text = (REPO_ROOT / "templates" / "entity" / "assets" / "JOURNAL.md").read_text(encoding="utf-8")
     proc = form(tmp_path, text)
     assert proc.returncode == 0, proc.stderr
     assert "0 entries" in proc.stdout
@@ -259,13 +263,13 @@ def test_the_installed_hook_refuses_the_commit(tmp_path: Path) -> None:
         capture_output=True,
         env=git_env(),
     )
-    journal = m / "JOURNAL.md"
+    journal = m / "assets" / "JOURNAL.md"
     journal.write_text(journal.read_text(encoding="utf-8") + entry(1), encoding="utf-8")
-    git(m, "add", "JOURNAL.md")
+    git(m, "add", "assets/JOURNAL.md")
     first = git(m, "commit", "-q", "-m", "record(journal): articles filed")
     assert first.returncode == 0, first.stderr
     journal.write_text(journal.read_text(encoding="utf-8").replace("Jane Roe, inc", "J. Roe, inc"))
-    git(m, "add", "JOURNAL.md")
+    git(m, "add", "assets/JOURNAL.md")
     refused = git(m, "commit", "-q", "-m", "record(journal): tidy a name")
     assert refused.returncode != 0
     assert "append-only" in refused.stderr
@@ -281,9 +285,10 @@ def test_entity_init_scaffolds_the_journal(tmp_path: Path) -> None:
         check=True,
         capture_output=True,
     )
-    text = (m / "JOURNAL.md").read_text(encoding="utf-8")
+    assert not (m / "JOURNAL.md").exists(), "the journal lives in the record book"
+    text = (m / "assets" / "JOURNAL.md").read_text(encoding="utf-8")
     assert text.startswith("# Journal of Acts")
-    assert "JOURNAL.md" in (m / "START HERE.md").read_text(encoding="utf-8")
+    assert "assets/JOURNAL.md" in (m / "START HERE.md").read_text(encoding="utf-8")
     assert "Every act goes in the journal" in (m / "AGENTS.md").read_text(encoding="utf-8")
 
 
@@ -291,3 +296,123 @@ def test_litigation_init_has_no_journal(tmp_path: Path) -> None:
     m = tmp_path / "m"
     subprocess.run([sys.executable, str(SC), "init", str(m)], check=True, capture_output=True)
     assert not (m / "JOURNAL.md").exists()
+    assert not (m / "assets" / "JOURNAL.md").exists()
+
+
+# --- the record-book path, and the move to it ------------------------------
+
+
+def test_the_assets_journal_is_checked(tmp_path: Path) -> None:
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "JOURNAL.md").write_text(PREAMBLE + entry(1) + entry(3))
+    proc = journal_check(tmp_path)
+    assert proc.returncode == 1
+    assert "assets/JOURNAL.md" in proc.stderr
+    assert "expected J-0002" in proc.stderr
+
+
+def test_the_assets_journal_wins_and_a_leftover_root_copy_warns(tmp_path: Path) -> None:
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "JOURNAL.md").write_text(GOOD)
+    (tmp_path / "JOURNAL.md").write_text("not a journal at all\n## J-9 broken\n")
+    proc = journal_check(tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    assert "assets/JOURNAL.md: 2 entries" in proc.stdout
+    assert "both assets/JOURNAL.md and JOURNAL.md exist" in proc.stderr
+
+
+def moved_repo(tmp_path: Path, text: str | None = None) -> Path:
+    """HEAD has the root JOURNAL.md; the index has it moved to assets/,
+    with `text` (if given) as the moved file's new content, staged."""
+    repo = committed_repo(tmp_path)
+    (repo / "assets").mkdir()
+    assert git(repo, "mv", "JOURNAL.md", "assets/JOURNAL.md").returncode == 0
+    if text is not None:
+        (repo / "assets" / "JOURNAL.md").write_text(text)
+        git(repo, "add", "assets/JOURNAL.md")
+    return repo
+
+
+MOVE_MESSAGE = "chore(journal): move the journal into the record book\n\nBody.\n"
+
+
+def test_a_pure_move_passes(tmp_path: Path) -> None:
+    repo = moved_repo(tmp_path)
+    for proc in (journal_check(repo), journal_check(repo, "--staged")):
+        assert proc.returncode == 0, proc.stderr
+        assert "assets/JOURNAL.md: 2 entries" in proc.stdout
+    proc = commit_check(repo, MOVE_MESSAGE)
+    assert proc.returncode == 0, proc.stderr
+    # The root file's removal is the move, not a deleted journal.
+    assert "removed" not in proc.stderr and "deleted" not in proc.stderr
+
+
+def test_a_move_with_an_append_passes(tmp_path: Path) -> None:
+    repo = moved_repo(tmp_path, GOOD + entry(3, "2026-01-17", "Officers elected"))
+    assert commit_check(repo, MOVE_MESSAGE).returncode == 0
+
+
+def test_an_unannotated_edit_during_a_move_fails(tmp_path: Path) -> None:
+    repo = moved_repo(tmp_path, GOOD.replace("3 for, 0 against", "2 for, 1 against"))
+    proc = journal_check(repo, "--staged")
+    assert proc.returncode == 1
+    assert "no annotation" in proc.stderr
+    proc = commit_check(repo, MOVE_MESSAGE)
+    assert proc.returncode == 1
+    assert "assets/JOURNAL.md is append-only" in proc.stderr
+    assert "no annotation" in proc.stderr
+
+
+def test_an_annotated_amendment_during_a_move_passes(tmp_path: Path) -> None:
+    amended = GOOD.replace(
+        "- **Vote:** 3 for, 0 against\n",
+        "- **Vote:** ~~3 for, 0 against~~ 2 for, 1 against\n"
+        "> **Amended 2026-01-21 by Jane Roe:** vote corrected --- the minutes were misread.\n",
+    )
+    repo = moved_repo(tmp_path, amended)
+    proc = commit_check(repo, MOVE_MESSAGE)
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_a_deletion_during_a_move_fails(tmp_path: Path) -> None:
+    repo = moved_repo(tmp_path, PREAMBLE + entry(1))
+    proc = commit_check(repo, MOVE_MESSAGE)
+    assert proc.returncode == 1
+    assert "deleted" in proc.stderr
+
+
+def test_removing_the_root_journal_without_moving_it_fails(tmp_path: Path) -> None:
+    repo = committed_repo(tmp_path)
+    git(repo, "rm", "-q", "JOURNAL.md")
+    proc = commit_check(repo, MOVE_MESSAGE)
+    assert proc.returncode == 1
+    assert "emptied or removed" in proc.stderr
+
+
+def test_an_edit_to_a_moved_journal_is_checked_at_its_new_path(tmp_path: Path) -> None:
+    """After the move is committed, HEAD's assets/ text is the baseline."""
+    repo = moved_repo(tmp_path)
+    assert git(repo, "commit", "-q", "-m", "chore: move").returncode == 0
+    (repo / "assets" / "JOURNAL.md").write_text(GOOD.replace("Bylaws adopted", "Bylaws rejected"))
+    git(repo, "add", "assets/JOURNAL.md")
+    proc = commit_check(repo, MESSAGE)
+    assert proc.returncode == 1
+    assert "assets/JOURNAL.md is append-only" in proc.stderr
+
+
+def test_the_installed_hook_lets_a_legacy_journal_move(tmp_path: Path) -> None:
+    """End to end: an older matter's root journal, moved with git mv."""
+    m = tmp_path / "m"
+    subprocess.run(
+        [sys.executable, str(SC), "init", str(m), "--type", "entity", "--git"],
+        check=True,
+        capture_output=True,
+        env=git_env(),
+    )
+    (m / "assets" / "JOURNAL.md").rename(m / "JOURNAL.md")
+    (m / "JOURNAL.md").write_text((m / "JOURNAL.md").read_text(encoding="utf-8") + entry(1))
+    git(m, "add", "JOURNAL.md")
+    assert git(m, "commit", "-q", "-m", "record(journal): articles filed").returncode == 0
+    assert git(m, "mv", "JOURNAL.md", "assets/JOURNAL.md").returncode == 0
+    moved = git(m, "commit", "-q", "-m", "chore(journal): move into the record book")
+    assert moved.returncode == 0, moved.stderr

@@ -21,6 +21,7 @@ smith-v-smith/
 ├── assets/                # evidence, organized by topic
 │   ├── INDEX.md           # AUTHORITATIVE description of every asset
 │   ├── gmail/             # connector output: thread PDFs + CATALOG.md
+│   │                      #   (absent until the connector's first pull)
 │   ├── audio/             # recordings (transcripts under derived/text/)
 │   └── <topic>/...        # correspondence/, court_filings/, exhibits/, …
 ├── pleadings/             # filed/court documents:

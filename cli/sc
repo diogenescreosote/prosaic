@@ -87,8 +87,8 @@ MATTER_DIRS = [
     "derived/ocr",
     "inbox",
     "processed_files",
-    "assets",
-    "assets/gmail",
+    "assets",          # no assets/gmail/: a matter starts with no mail
+                       # connector, and the connector creates it on first pull
     "pleadings",
     "discovery",
     "src",
@@ -1103,11 +1103,20 @@ def cmd_commit_check(args: argparse.Namespace) -> int:
 # record of what it did. Checked for form by `sc journal check`, and for
 # append-only-ness against git both there and at commit time.
 
-#: The journal's file name, at the matter root.
-JOURNAL_FILE = "JOURNAL.md"
+#: The journal's place: in the record book, beside INDEX.md and
+#: LAYOUT.md, so it travels with assets/ when the book is handed over.
+JOURNAL_FILE = "assets/JOURNAL.md"
+
+#: Where older entity matters kept it, read until they move it (a
+#: `git mv JOURNAL.md assets/JOURNAL.md`, which the commit gate checks
+#: against HEAD's old-path text).
+JOURNAL_LEGACY_FILE = "JOURNAL.md"
+
+#: Both places, the current one first.
+JOURNAL_PATHS = (JOURNAL_FILE, JOURNAL_LEGACY_FILE)
 
 #: Every entry carries these bullets, in this vocabulary
-#: (templates/entity/JOURNAL.md explains each to a lay reader).
+#: (templates/entity/assets/JOURNAL.md explains each to a lay reader).
 JOURNAL_BULLETS = ("Act", "By", "Vote", "Authority", "Record", "Entered")
 
 #: `## J-0001 · 2026-01-15 · Articles of incorporation filed`. The
@@ -1128,8 +1137,8 @@ JOURNAL_OVERRIDE_FOOTER = "Journal-Override"
 def _journal_blank_comments(lines: list[str]) -> list[str]:
     """Blank out HTML comments and fenced blocks, keeping line numbers.
 
-    The template's worked example lives in a comment, and a preamble may
-    show the format in a fence; neither is an entry.
+    The template shows its worked example in a fence, and an older
+    journal may keep one in a comment; neither is an entry.
     """
     out: list[str] = []
     in_comment = in_fence = False
@@ -1257,7 +1266,7 @@ def _journal_append_errors(old: str, new: str) -> list[str]:
     if not any(ln.strip() for ln in a):
         return []
     if not any(ln.strip() for ln in b):
-        return [f"{JOURNAL_FILE} was emptied or removed; the journal is never deleted"]
+        return ["the journal was emptied or removed; the journal is never deleted"]
 
     def is_amend(ln: str) -> bool:
         return bool(re.match(JOURNAL_AMENDED_RE, ln))
@@ -1310,31 +1319,67 @@ def _git_show(cwd: Path, spec: str) -> str | None:
     return r.stdout.decode("utf-8", errors="replace")
 
 
-def _journal_versions(matter: Path, staged: bool) -> tuple[str | None, str | None, bool]:
-    """(committed text, candidate text, in_git) for a matter's journal.
+def _journal_path(matter: Path) -> Path | None:
+    """The matter's journal on disk: assets/JOURNAL.md, else root JOURNAL.md."""
+    for rel in JOURNAL_PATHS:
+        if (matter / rel).is_file():
+            return matter / rel
+    return None
+
+
+def _journal_versions(
+    matter: Path, staged: bool
+) -> tuple[str | None, str | None, bool, str, list[str]]:
+    """(committed text, candidate text, in_git, path, warnings) for a journal.
 
     The candidate is the working-tree file, or the index's with
-    `staged`. The committed text is HEAD's; None when HEAD has none.
+    `staged`, at assets/JOURNAL.md if there is one there, else at the
+    old root JOURNAL.md; `path` names which. The committed text is
+    HEAD's at the same path; when HEAD has none there it is HEAD's at
+    the other path, so a move (HEAD's root file now at assets/) is
+    compared against the text it moved from. None when HEAD has none.
     """
     in_git = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=matter,
                             capture_output=True, text=True).stdout.strip() == "true"
-    if staged:
-        new = _git_show(matter, f":./{JOURNAL_FILE}") if in_git else None
-    else:
-        p = matter / JOURNAL_FILE
-        new = p.read_text(encoding="utf-8") if p.exists() else None
-    old = _git_show(matter, f"HEAD:./{JOURNAL_FILE}") if in_git else None
-    return old, new, in_git
+
+    def candidate(rel: str) -> str | None:
+        if staged:
+            return _git_show(matter, f":./{rel}") if in_git else None
+        p = matter / rel
+        return p.read_text(encoding="utf-8") if p.is_file() else None
+
+    found = [(rel, text) for rel in JOURNAL_PATHS if (text := candidate(rel)) is not None]
+    path, new = found[0] if found else (JOURNAL_FILE, None)
+    warnings: list[str] = []
+    if len(found) > 1:
+        warnings.append(
+            f"both {JOURNAL_FILE} and {JOURNAL_LEGACY_FILE} exist; {JOURNAL_FILE} is the "
+            f"journal. Move rather than copy: `git mv {JOURNAL_LEGACY_FILE} {JOURNAL_FILE}`")
+    old = None
+    if in_git:
+        for rel in (path, *(r for r in JOURNAL_PATHS if r != path)):
+            old = _git_show(matter, f"HEAD:./{rel}")
+            if old is not None:
+                break
+    return old, new, in_git, path, warnings
 
 
 def _journal_commit_gate(message: str) -> tuple[list[str], list[str]]:
     """The commit-msg half of the journal rule (ADR-0052).
 
-    Runs only when the commit stages JOURNAL.md at the repository root
-    (the hook runs there). A form error fails the commit. A change that
-    is not an append and carries no Amended annotation fails too,
-    unless the message has a `Journal-Override: <reason>` footer, which
-    is the human's word and never an agent's.
+    Runs only when the commit stages a change to assets/JOURNAL.md or
+    to the old root JOURNAL.md (the hook runs at the repository root).
+    A form error fails the commit. A change that is not an append and
+    carries no Amended annotation fails too, unless the message has a
+    `Journal-Override: <reason>` footer, which is the human's word and
+    never an agent's.
+
+    A move from the root to assets/ is one journal, not a deletion and
+    a new file: the staged assets/JOURNAL.md is compared with HEAD's
+    root JOURNAL.md, so a pure move passes, an annotated amendment made
+    with it passes, and an unannotated edit made with it fails. The
+    root file's removal is not itself reported; removing the journal
+    with nothing at either path still is.
     """
     import re
 
@@ -1342,26 +1387,25 @@ def _journal_commit_gate(message: str) -> tuple[list[str], list[str]]:
     if r.returncode != 0:
         return [], []
     top = Path(r.stdout.strip())
-    staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--", JOURNAL_FILE],
+    staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--", *JOURNAL_PATHS],
                             cwd=top, capture_output=True, text=True).stdout.strip()
     if not staged:
         return [], []
-    old, new, _ = _journal_versions(top, staged=True)
+    old, new, _, path, warnings = _journal_versions(top, staged=True)
     errors: list[str] = []
-    warnings: list[str] = []
     if new is not None:
-        errors += [f"{JOURNAL_FILE}: {e}" for e in _journal_format_errors(new)]
+        errors += [f"{path}: {e}" for e in _journal_format_errors(new)]
     append = _journal_append_errors(old or "", new or "")
     if append:
         body = "\n".join(ln for ln in message.splitlines() if not ln.startswith("#"))
         override = re.search(rf"^{JOURNAL_OVERRIDE_FOOTER}:\s*(\S.*)$", body, re.MULTILINE)
         if override:
-            warnings += [f"{JOURNAL_FILE} (overridden: {override.group(1).strip()}): {e}"
+            warnings += [f"{path} (overridden: {override.group(1).strip()}): {e}"
                          for e in append]
         else:
-            errors += [f"{JOURNAL_FILE}: {e}" for e in append]
+            errors += [f"{path}: {e}" for e in append]
             errors.append(
-                f"{JOURNAL_FILE} is append-only (ADR-0052). Only the human may let "
+                f"{path} is append-only (ADR-0052). Only the human may let "
                 f"this through, with a `{JOURNAL_OVERRIDE_FOOTER}: <reason>` footer")
     return errors, warnings
 
@@ -1369,22 +1413,24 @@ def _journal_commit_gate(message: str) -> tuple[list[str], list[str]]:
 def cmd_journal(args: argparse.Namespace) -> int:
     """`sc journal check`: the journal's form, and append-only against HEAD."""
     matter = Path(args.matter_dir).expanduser().resolve()
-    old, new, in_git = _journal_versions(matter, staged=args.staged)
+    old, new, in_git, path, warnings = _journal_versions(matter, staged=args.staged)
+    for w in warnings:
+        print(f"journal: {w}", file=sys.stderr)
     if new is None:
-        print(f"journal: no {JOURNAL_FILE}{' staged' if args.staged else ''} in {matter}; "
-              "nothing to check")
+        print(f"journal: no {JOURNAL_FILE} (or older root {JOURNAL_LEGACY_FILE})"
+              f"{' staged' if args.staged else ''} in {matter}; nothing to check")
         return 0
     errors = _journal_format_errors(new)
     if in_git:
         errors += _journal_append_errors(old or "", new)
     for e in errors:
-        print(f"journal: {e}", file=sys.stderr)
+        print(f"journal: {path}: {e}", file=sys.stderr)
     if errors:
         return 1
     import re
     n = sum(1 for ln in _journal_blank_comments(new.splitlines()) if re.match(JOURNAL_HEADING_RE, ln))
     against = "append-only against HEAD" if in_git else "not in git; form only"
-    print(f"journal: {n} entr{'y' if n == 1 else 'ies'}, well formed ({against})")
+    print(f"journal: {path}: {n} entr{'y' if n == 1 else 'ies'}, well formed ({against})")
     return 0
 
 
@@ -2389,8 +2435,19 @@ def render_brief(matter: Path, todo_limit: int = 8, dates_limit: int = 10) -> st
     if case.get("type") == "entity":
         lines.append(
             "- entity matter: the record book is `assets/` (numbered sections), "
-            "`START HERE.md` states the entity's current facts; keep both in sync at triage"
+            "`START HERE.md` states the entity's current facts; keep both in sync at triage; "
+            "`assets/LAYOUT.md` says which section a record goes in"
         )
+        jpath = _journal_path(matter)
+        if jpath is None:
+            lines.append(f"- journal of acts: no `{JOURNAL_FILE}` yet")
+        elif jpath.relative_to(matter).as_posix() == JOURNAL_FILE:
+            lines.append(f"- journal of acts: `{JOURNAL_FILE}`, append-only; "
+                         "every act gets an entry in the same commit")
+        else:
+            lines.append(
+                f"- journal of acts: still at the old place `{JOURNAL_LEGACY_FILE}`; it "
+                f"belongs at `{JOURNAL_FILE}` (`git mv {JOURNAL_LEGACY_FILE} {JOURNAL_FILE}`)")
     lines.append(f"- matter dir: `{matter}`; prosaic: `{ROOT}`")
     rel = (cfg.get("related_matters") or [])
     if rel:
@@ -3405,7 +3462,7 @@ def main() -> int:
     sp.add_argument("action", choices=("check",))
     sp.add_argument("matter_dir", nargs="?", default=".")
     sp.add_argument("--staged", action="store_true",
-                    help="check the staged JOURNAL.md rather than the working tree's")
+                    help="check the staged journal (assets/JOURNAL.md, or an older matter's root JOURNAL.md) rather than the working tree's")
     sp.set_defaults(func=cmd_journal)
 
     sp = sub.add_parser("hooks", help="install the matter git hooks")

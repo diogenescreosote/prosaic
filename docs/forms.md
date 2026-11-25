@@ -291,7 +291,56 @@ or among the form's own values: MC-040's mail proof-of-service declarant
 fields carry `unless: pos_service_note`, so a notice served electronically
 never asks anyone to sign the mail declaration.
 
-## Printing onto preprinted blanks (`--ink-only`)
+## Forms filed online: the answer sheet
+
+Some forms are not filed as paper at all. IRS Form 1023-EZ is filed
+only on Pay.gov; the PDF the IRS publishes is a June 2014 reference
+copy, while the online form follows the January 2025 instructions and
+numbers its lines differently. A descriptor for such a form declares
+what the online system asks and opts into an **answer sheet**:
+
+```bash
+sc form fill f1023ez --data answers.yaml -o out/f1023ez.pdf
+# writes out/f1023ez.pdf (reference copy) and out/f1023ez.answers.txt
+```
+
+The answer sheet is plain text, one block per question --- Part, line,
+question, answer --- in the online form's order and numbering, with
+the full values (never "See Attachment N."). It is what a human
+transcribes, and it governs: the PDF draws a value only where the
+reference page asks the same question. Any descriptor can opt in;
+these keys are generic:
+
+```yaml
+notice: >                     # printed by `sc form info` and after every fill
+  Filed only on Pay.gov; this PDF is a reference copy.
+fields:
+  activity_description:
+    sheet_only: true          # no place on the blank: validated, on the
+                              # answer sheet, never drawn (checkboxes too)
+    fit: strict               # with strict, the limits below are errors
+    max_chars: 250            # a hard limit of the filing system...
+    max_chars_source: "Instructions ..., Part III, Line 1"   # ...and its cite
+  ein:
+    pattern: '\d{2}-\d{7}'    # whole value must match; a warning unless strict
+    pattern_doc: "NN-NNNNNNN"
+checkbox_groups:
+  - boxes: [reinstatement_section4, reinstatement_section7]
+    require: at_most_one      # beside exactly_one: none or one
+answer_sheet:
+  title: "..."
+  header: "..."               # printed at the top
+  parts: {I: Identification of Applicant, ...}   # section headings
+  rows:                       # in the online form's order
+    - {part: I, line: 1a, question: "Full name of organization", field: org_name}
+    - {part: I, line: 1c, question: "...", field: [street, city], join: ", "}
+    - {part: III, line: 5, question: "...", choice: {lobby_yes: "Yes", lobby_no: "No"}}
+    - {part: II, line: 2, question: "...", choice: {attested: "Checked"}, none: "Not checked"}
+```
+
+A row naming a field or checkbox the descriptor lacks fails the fill.
+
+
 
 Some offices want the values typed onto the clerk's own printed
 stock --- an issued subpoena with the seal already on it, say --- rather
@@ -405,7 +454,10 @@ Current registry: `mc030` (declaration), `mc025` (attachment),
 `filed_pages`), `ra020` (order regarding remote appearance),
 `fw020` (request for court reporter by party with fee waiver),
 `mc040` (notice of change of address — the `technology: overlay`
-pilot).
+pilot). Federal: `f1023ez` (IRS Form 1023-EZ, domain `us/irs`; filed
+only on Pay.gov, so a fill is a reference copy plus the answer sheet
+above; the blank is the June 2014 PDF, the descriptor follows the
+January 2025 instructions).
 
 The near-term goal is broad general-civil coverage; the descriptor
 format is deliberately

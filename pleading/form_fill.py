@@ -46,7 +46,16 @@ Fit strategies (``fit:``)
   shrink/wrap, put "See Attachment <N>." in the field and return the
   full text as an MC-025 attachment to append — the legally standard
   JC practice for overflow (Cal. Rules of Court 2.100 series).
-- ``strict``: raise instead of producing an overflowing filing.
+- ``strict``: raise instead of producing an overflowing filing. A
+  ``strict`` field's ``max_chars:`` and ``pattern:`` are errors too
+  (elsewhere they are reported as warnings).
+
+Fields and checkboxes marked ``sheet_only: true`` have no place on the
+blank (an online form's question the reference PDF lacks): they are
+validated and appear in the answer sheet, but nothing is drawn. A
+descriptor with ``answer_sheet:`` writes ``<output stem>.answers.txt``
+beside every fill, a plain-text Part / line / question / answer list
+for transcribing into an online filing system (docs/forms.md).
 
 CLI
 ---
@@ -862,6 +871,7 @@ class FillResult:
     output_path: Path
     warnings: list[str] = dc_field(default_factory=list)
     overflows: list[dict] = dc_field(default_factory=list)  # {label, text, field}
+    answer_sheet: Optional[Path] = None  # <stem>.answers.txt, when the descriptor has one
 
 
 def resolve_values(
@@ -905,6 +915,10 @@ def resolve_values(
             val = ""
         if spec.get("required") and not val.strip():
             problems.append(f"required field '{name}' is empty")
+        for problem in _value_problems(name, spec, val):
+            if str(spec.get("fit") or "") == "strict":
+                raise ValueError(f"{desc['form']}: {problem}")
+            problems.append(problem)
         texts[name] = val
 
     checks: dict[str, bool] = {}
@@ -955,6 +969,13 @@ def resolve_values(
                     f"exactly one checked box, got {len(checked)} "
                     f"({checked or 'none'})"
                 )
+        if group.get("require") == "at_most_one":
+            checked = [b for b in boxes if checks.get(b)]
+            if len(checked) > 1:
+                raise ValueError(
+                    f"{desc['form']}: checkbox group {boxes} allows at most "
+                    f"one checked box, got {len(checked)} ({checked})"
+                )
         for box, field in (group.get("text_required_when") or {}).items():
             if checks.get(box) and not texts.get(field, "").strip():
                 raise ValueError(
@@ -963,6 +984,96 @@ def resolve_values(
                 )
 
     return texts, checks, explicit_checks, problems
+
+
+def _value_problems(name: str, spec: dict, val: str) -> list[str]:
+    """What is wrong with a non-empty value under the field's own
+    limits: ``max_chars:`` (a hard limit of the system the form is filed
+    in, cited by ``max_chars_source:``) and ``pattern:`` (a regular
+    expression the whole value must match, explained by
+    ``pattern_doc:``). The caller decides whether a problem is fatal."""
+    out: list[str] = []
+    if not val:
+        return out
+    limit = spec.get("max_chars")
+    if limit is not None and len(val) > int(limit):
+        src = spec.get("max_chars_source")
+        out.append(
+            f"field '{name}': {len(val)} characters exceeds the limit of "
+            f"{int(limit)}" + (f" ({src})" if src else "")
+        )
+    pattern = spec.get("pattern")
+    if pattern and not re.fullmatch(str(pattern), val):
+        why = spec.get("pattern_doc") or f"must match {pattern}"
+        out.append(f"field '{name}': {val!r} --- {why}")
+    return out
+
+
+def answer_sheet_path(output_path: Path) -> Path:
+    """Where a fill's answer sheet goes: beside the PDF, same stem."""
+    return output_path.with_name(output_path.stem + ".answers.txt")
+
+
+def render_answer_sheet(desc: dict, texts: dict, checks: dict) -> str:
+    """The plain-text answer sheet a descriptor's ``answer_sheet:``
+    declares: one block per row, Part / line / question / answer, in
+    the order of the system the form is really filed in.
+
+    Each row names its answer by ``field:`` (a field, or a list of
+    fields joined by ``join:``, default a space) or ``choice:`` (a map
+    of checkbox -> label; the labels of the checked boxes, or ``none:``
+    when none is). ``note:`` adds a line under the answer. A row naming
+    a field or checkbox the descriptor lacks is a descriptor error."""
+    sheet = desc.get("answer_sheet") or {}
+    fields = desc.get("fields") or {}
+    boxes = desc.get("checkboxes") or {}
+    parts = sheet.get("parts") or {}
+    lines: list[str] = []
+    title = sheet.get("title") or f"{desc['form']} --- {desc.get('title', '')}"
+    lines += [str(title), "=" * len(str(title))]
+    if sheet.get("header"):
+        lines += ["", str(sheet["header"]).strip()]
+    lines += ["", f"Descriptor: {desc['form']} (form revision {desc.get('revision', '?')})"]
+    current_part = object()
+    for row in sheet.get("rows") or []:
+        part = row.get("part")
+        if part != current_part:
+            current_part = part
+            if part is not None:
+                head = f"Part {part}" + (f". {parts[part]}" if part in parts else "")
+            else:
+                head = str(sheet.get("preamble_title") or "Before Part I")
+            lines += ["", head, "-" * len(head)]
+        if "field" in row:
+            names = row["field"] if isinstance(row["field"], list) else [row["field"]]
+            for n in names:
+                if n not in fields:
+                    raise ValueError(f"{desc['form']}: answer_sheet row names unknown field '{n}'")
+            joined = str(row.get("join", " ")).join(
+                texts.get(n, "").strip() for n in names if texts.get(n, "").strip()
+            )
+            answer = joined or str(row.get("blank", "(blank)"))
+        elif "choice" in row:
+            for n in row["choice"]:
+                if n not in boxes:
+                    raise ValueError(
+                        f"{desc['form']}: answer_sheet row names unknown checkbox '{n}'"
+                    )
+            picked = [str(lbl) for n, lbl in row["choice"].items() if checks.get(n)]
+            answer = ", ".join(picked) or str(row.get("none", "(not answered)"))
+        else:
+            raise ValueError(f"{desc['form']}: answer_sheet row {row!r} has no field or choice")
+        question = str(row.get("question", "")).strip()
+        if row.get("line") is not None:
+            question = f"Line {row['line']}. {question}"
+        lines.append(question)
+        for ans_line in answer.splitlines() or [""]:
+            lines.append(f"    {ans_line}")
+        if row.get("note"):
+            lines.append(f"    [{row['note']}]")
+    if sheet.get("footer"):
+        lines += ["", str(sheet["footer"]).strip()]
+    return "\n".join(lines) + "\n"
 
 
 def _strip_named_widgets(writer: PdfWriter, names: set[str]) -> None:
@@ -1235,7 +1346,7 @@ def fill(
         fields = {n: s if s.get("font") else {**s, "font": fill_font} for n, s in fields.items()}
     for name, spec in fields.items():
         value = texts.get(name, "")
-        if not value:
+        if not value or spec.get("sheet_only"):
             continue
         rect = spec.get("rect")
         page_no = int(spec.get("page", 1)) - 1
@@ -1320,7 +1431,7 @@ def fill(
             checks[icb] = fname not in overflowed
 
     for name, spec in (desc.get("checkboxes") or {}).items():
-        if not checks.get(name):
+        if not checks.get(name) or spec.get("sheet_only"):
             continue
         # Like text fields, a checkbox may carry a hand-authored
         # ``rect:`` — required when two widgets share one qualified name
@@ -1466,6 +1577,13 @@ def fill(
         if stale.exists():
             stale.unlink()
         return result
+
+    # A descriptor that opts in gets a transcription sheet beside the PDF
+    # (the full values, never "See Attachment N.").
+    sheet = answer_sheet_path(output_path)
+    if desc.get("answer_sheet"):
+        sheet.write_text(render_answer_sheet(desc, texts, checks))
+        result.answer_sheet = sheet
 
     # Materialize overflow attachments (MC-025), appended in order.
     if result.overflows:
@@ -1735,6 +1853,8 @@ def geometry_preview(form_id: str, output_path: Path) -> FillResult:
     boxes: dict[int, list[dict]] = {}
 
     def add(name: str, spec: dict, is_checkbox: bool) -> None:
+        if spec.get("sheet_only"):
+            return  # no place on the blank; answer sheet only
         rect = spec.get("rect")
         page_no = int(spec.get("page", 1)) - 1
         if not rect and spec.get("map"):
@@ -2152,6 +2272,11 @@ def main() -> int:
         d = load_descriptor(args.form_id)
         print(f"# {d['form']} — {d.get('title', '')}")
         print(f"# domain: {d.get('domain')}  revision: {d.get('revision')}  blank: {d['blank']}")
+        if d.get("notice"):
+            print()
+            print("NOTICE: " + " ".join(str(d["notice"]).split()))
+        if d.get("answer_sheet"):
+            print("# a fill also writes <output stem>.answers.txt (Part / line / question / answer)")
         print()
         print(d.get("agent_guide", "").strip())
         print("\n## fields")
@@ -2163,11 +2288,18 @@ def main() -> int:
                 bits.append(f"fit={spec['fit']}")
             if spec.get("required"):
                 bits.append("REQUIRED")
+            if spec.get("max_chars") is not None:
+                bits.append(f"max {spec['max_chars']} characters")
+            if spec.get("pattern"):
+                bits.append(f"pattern {spec['pattern']}")
+            if spec.get("sheet_only"):
+                bits.append("answer sheet only (not on the PDF)")
             print(f"  {name}: {'; '.join(b for b in bits if b)}")
         if d.get("checkboxes"):
             print("\n## checkboxes")
             for name, spec in d["checkboxes"].items():
-                print(f"  {name}: {spec.get('doc', '')}")
+                extra = "  [answer sheet only]" if spec.get("sheet_only") else ""
+                print(f"  {name}: {spec.get('doc', '')}{extra}")
         return 0
     if args.cmd == "fill":
         data = yaml.safe_load(Path(args.data).read_text()) if args.data else {}
@@ -2194,7 +2326,12 @@ def main() -> int:
         )
         for w in res.warnings:
             print(f"warning: {w}", file=sys.stderr)
+        notice = load_descriptor(args.form_id).get("notice")
+        if notice:
+            print("note: " + " ".join(str(notice).split()), file=sys.stderr)
         print(f"wrote {res.output_path}")
+        if res.answer_sheet:
+            print(f"wrote {res.answer_sheet}")
         return 0
     return 2
 

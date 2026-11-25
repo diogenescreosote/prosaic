@@ -1,16 +1,12 @@
 # Journal of Acts
 
-<!-- prosaic: the entity's journal of acts (ADR-0052). Append-only;
-     `sc journal check` validates it and the commit hook refuses an
-     unannotated edit. Entries go at the bottom, in the same commit as
-     the record (or report) of the act. -->
-
 This is the running record, in order, of every official act of
 **Example Foundation**: each thing the organization, its board, its
 officers, or anyone acting with authority under its governing
 documents actually did. It is the place to answer "when did we decide
 that, who decided it, and where is the paper?" The documents
-themselves are in `assets/`; each entry says which one.
+themselves are in the numbered sections beside this file (see
+`LAYOUT.md`); each entry says which one.
 
 **What belongs here.** Formation filings. Adoption and amendment of
 the articles and bylaws. Board votes and written consents, with the

@@ -2,6 +2,10 @@
 
 **Status:** accepted (2026-11)
 
+> Note, 2026-11-12: the journal now lives in the record book at
+> `assets/JOURNAL.md` (template `templates/entity/assets/JOURNAL.md`);
+> a root `JOURNAL.md` is still read until moved. See specs/matter.md.
+
 ## Context
 An organization's record book (ADR-0051) holds its documents by
 section, but the question a director, auditor or successor secretary

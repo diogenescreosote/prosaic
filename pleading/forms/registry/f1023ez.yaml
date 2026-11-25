@@ -1,0 +1,863 @@
+# IRS Form 1023-EZ --- Streamlined Application for Recognition of
+# Exemption Under Section 501(c)(3) of the Internal Revenue Code
+#
+# REFERENCE COPY ONLY. Form 1023-EZ is filed electronically, only, on
+# Pay.gov; the IRS "will not accept printed copy submissions of the
+# application" (Instructions for Form 1023-EZ (Rev. January 2025),
+# "How To File", p. 2). A fill of this descriptor is a worksheet and a
+# record copy, never something to mail. The answer sheet it writes
+# beside the PDF (<stem>.answers.txt) is what a human transcribes into
+# Pay.gov.
+#
+# Two documents, two revisions, and they disagree:
+#
+# - The blank (pleading/forms/f1023ez.pdf) is the only PDF the IRS
+#   publishes, https://www.irs.gov/pub/irs-pdf/f1023ez.pdf, whose face
+#   reads "Form 1023-EZ (June 2014)" (footer "Form 1023-EZ (6-2014)"),
+#   sha256 2d33b65a6d16da97015a2c8cf238e8d8ad4371c95292b509d021aa36431cf200,
+#   fetched 2026-11-12. IRS.gov's prior-revisions list shows no later
+#   revision of the form PDF.
+# - The instructions are "Instructions for Form 1023-EZ (Rev. January
+#   2025)", https://www.irs.gov/pub/irs-pdf/i1023ez.pdf (sha256
+#   4a70163dccb8ffd1c4443f87751a671a568d694eff3da354d2015f0957a1c154,
+#   fetched 2026-11-12). They describe the CURRENT Pay.gov form, which
+#   has items the 2014 PDF lacks and renumbers others:
+#     * a gross-receipts and total-assets check before Part I
+#       (Specific Instructions, p. 3);
+#     * Part I line 1b "Care of name"; the mailing address is 1c--1f;
+#     * Part III line 1, the 250-character activity description; the
+#       PDF's Part III lines 1--11 are now lines 2--12;
+#     * Part IV line 1, church/school/hospital Yes/No; the PDF's
+#       Part IV 1a--1c and 2 are now 2a--2c and 3.
+#   Those items are `sheet_only: true` here: validated, and printed on
+#   the answer sheet, but drawn nowhere (the PDF has no place for them).
+#   Every `doc:` and every answer-sheet row uses the INSTRUCTIONS'
+#   numbering, because Pay.gov is where the answers go; a `doc:` names
+#   the 2014 PDF's line where it differs.
+#
+# Geometry: the blank's form layer holds only three "Instructions"
+# pushbuttons, so every rect below is hand-authored from the page's own
+# vector rules and checkbox squares (PDF points, origin bottom left) and
+# verified by filling every field with sample data and looking at the
+# render. Values in a labeled cell sit under the cell's printed label,
+# left aligned.
+
+form: f1023ez
+title: "Streamlined Application for Recognition of Exemption Under Section 501(c)(3) (REFERENCE COPY: file only on Pay.gov)"
+domain: us/irs
+revision: "2014-06"            # face: "Form 1023-EZ (June 2014)"
+source_url: https://www.irs.gov/pub/irs-pdf/f1023ez.pdf
+instructions_revision: "2025-01"   # "Instructions for Form 1023-EZ (Rev. January 2025)"
+instructions_url: https://www.irs.gov/pub/irs-pdf/i1023ez.pdf
+blank: f1023ez.pdf
+technology: overlay
+
+notice: >
+  Form 1023-EZ can only be filed electronically on Pay.gov
+  (IRS.gov/Form1023EZ); the IRS does not accept paper (Instructions,
+  Rev. January 2025, "How To File"). This PDF is the June 2014
+  reference copy, a worksheet and record copy only. Transcribe the
+  answer sheet (<stem>.answers.txt) into Pay.gov: it follows the
+  current form (Instructions Rev. January 2025) and GOVERNS. The PDF
+  numbers Parts I, III and IV differently and lacks four questions; a
+  value is drawn on it only where the 2014 page asks the same question.
+
+# Shared placement for a value under its cell's printed label.
+_cell_defaults: &cell
+  align: left
+  valign: middle
+
+fields:
+  # ---- Part I. Identification of Applicant (page 1) ----
+  org_name:
+    <<: *cell
+    page: 1
+    rect: [40, 625, 572, 637]
+    doc: "Part I, line 1a --- full name, exactly as in the organizing document including amendments"
+    example: "Example Charitable Corp"
+  care_of_name:
+    sheet_only: true
+    doc: "Part I, line 1b --- 'in care of' name, if any; else blank. Pay.gov only (not on the 2014 PDF)"
+  mailing_street:
+    <<: *cell
+    page: 1
+    rect: [40, 601, 321, 613]
+    doc: "Part I, line 1c (2014 PDF line 1b) --- mailing address: number, street, room/suite, or P.O. box if mail is not delivered to the street"
+    example: "100 Example Street, Suite 1"
+  mailing_city:
+    <<: *cell
+    page: 1
+    rect: [327, 601, 444, 613]
+    doc: "Part I, line 1d (2014 PDF line 1c) --- city"
+    example: "Exampleville"
+  mailing_state:
+    <<: *cell
+    page: 1
+    rect: [449, 601, 480, 613]
+    doc: "Part I, line 1e (2014 PDF line 1d) --- state (two-letter abbreviation)"
+    example: "CA"
+  mailing_zip:
+    <<: *cell
+    page: 1
+    rect: [485, 601, 573, 613]
+    doc: "Part I, line 1f (2014 PDF line 1e) --- ZIP code + 4"
+    example: "90000-0000"
+  ein:
+    <<: *cell
+    page: 1
+    rect: [45, 577, 177, 589]
+    doc: "Part I, line 2 --- nine-digit EIN, NN-NNNNNNN. Required: Pay.gov will not accept the application without one"
+    pattern: '\d{2}-\d{7}'
+    pattern_doc: "an EIN is nine digits written NN-NNNNNNN (Instructions, Part I, line 2)"
+    example: "00-0000000"
+  tax_year_end_month:
+    <<: *cell
+    page: 1
+    rect: [183, 577, 292, 589]
+    doc: "Part I, line 3 --- month the tax (annual accounting) year ends, two digits 01-12; must match the bylaws"
+    pattern: '0[1-9]|1[0-2]'
+    pattern_doc: "a two-digit month, 01 through 12 (Instructions, Part I, line 3: December is \"12\")"
+    example: "12"
+  contact_person:
+    <<: *cell
+    page: 1
+    rect: [298, 577, 573, 589]
+    doc: "Part I, line 4 --- name AND title of the person to contact (an officer, director, trustee, or authorized representative)"
+    example: "Alex Example, President"
+  contact_phone:
+    <<: *cell
+    page: 1
+    rect: [45, 553, 292, 565]
+    doc: "Part I, line 5 --- daytime telephone of the line 4 contact"
+    example: "(555) 555-0100"
+  contact_fax:
+    <<: *cell
+    page: 1
+    rect: [298, 553, 451, 565]
+    doc: "Part I, line 6 --- fax of the line 4 contact (optional)"
+  user_fee:
+    <<: *cell
+    page: 1
+    rect: [456, 553, 573, 565]
+    doc: "Part I, line 7 --- user fee. Pay.gov fills this in with the current fee; leave blank unless recording what Pay.gov showed"
+  # Part I, line 8 --- first officer/director/trustee row
+  officer_1_first:
+    <<: *cell
+    page: 1
+    rect: [39, 517.5, 206, 529.5]
+    doc: "Part I, line 8, person 1 --- First name"
+    example: "Alex1"
+  officer_1_last:
+    <<: *cell
+    page: 1
+    rect: [212, 517.5, 393, 529.5]
+    doc: "Part I, line 8, person 1 --- Last name"
+    example: "Example"
+  officer_1_title:
+    <<: *cell
+    page: 1
+    rect: [399, 517.5, 573, 529.5]
+    doc: "Part I, line 8, person 1 --- Title(s): every office held, on this one line"
+  officer_1_street:
+    <<: *cell
+    page: 1
+    rect: [39, 493.5, 206, 505.5]
+    doc: "Part I, line 8, person 1 --- Street address (the organization's address may be used)"
+  officer_1_city:
+    <<: *cell
+    page: 1
+    rect: [212, 493.5, 393, 505.5]
+    doc: "Part I, line 8, person 1 --- City"
+  officer_1_state:
+    <<: *cell
+    page: 1
+    rect: [399, 493.5, 472, 505.5]
+    doc: "Part I, line 8, person 1 --- State (two-letter abbreviation)"
+    example: "CA"
+  officer_1_zip:
+    <<: *cell
+    page: 1
+    rect: [478, 493.5, 573, 505.5]
+    doc: "Part I, line 8, person 1 --- ZIP code + 4"
+    example: "90000-0000"
+  # Part I, line 8 --- second officer/director/trustee row
+  officer_2_first:
+    <<: *cell
+    page: 1
+    rect: [39, 469.5, 206, 481.5]
+    doc: "Part I, line 8, person 2 --- First name"
+    example: "Alex2"
+  officer_2_last:
+    <<: *cell
+    page: 1
+    rect: [212, 469.5, 393, 481.5]
+    doc: "Part I, line 8, person 2 --- Last name"
+    example: "Example"
+  officer_2_title:
+    <<: *cell
+    page: 1
+    rect: [399, 469.5, 573, 481.5]
+    doc: "Part I, line 8, person 2 --- Title(s): every office held, on this one line"
+  officer_2_street:
+    <<: *cell
+    page: 1
+    rect: [39, 445.5, 206, 457.5]
+    doc: "Part I, line 8, person 2 --- Street address (the organization's address may be used)"
+  officer_2_city:
+    <<: *cell
+    page: 1
+    rect: [212, 445.5, 393, 457.5]
+    doc: "Part I, line 8, person 2 --- City"
+  officer_2_state:
+    <<: *cell
+    page: 1
+    rect: [399, 445.5, 472, 457.5]
+    doc: "Part I, line 8, person 2 --- State (two-letter abbreviation)"
+    example: "CA"
+  officer_2_zip:
+    <<: *cell
+    page: 1
+    rect: [478, 445.5, 573, 457.5]
+    doc: "Part I, line 8, person 2 --- ZIP code + 4"
+    example: "90000-0000"
+  # Part I, line 8 --- third officer/director/trustee row
+  officer_3_first:
+    <<: *cell
+    page: 1
+    rect: [39, 421.5, 206, 433.5]
+    doc: "Part I, line 8, person 3 --- First name"
+    example: "Alex3"
+  officer_3_last:
+    <<: *cell
+    page: 1
+    rect: [212, 421.5, 393, 433.5]
+    doc: "Part I, line 8, person 3 --- Last name"
+    example: "Example"
+  officer_3_title:
+    <<: *cell
+    page: 1
+    rect: [399, 421.5, 573, 433.5]
+    doc: "Part I, line 8, person 3 --- Title(s): every office held, on this one line"
+  officer_3_street:
+    <<: *cell
+    page: 1
+    rect: [39, 397.5, 206, 409.5]
+    doc: "Part I, line 8, person 3 --- Street address (the organization's address may be used)"
+  officer_3_city:
+    <<: *cell
+    page: 1
+    rect: [212, 397.5, 393, 409.5]
+    doc: "Part I, line 8, person 3 --- City"
+  officer_3_state:
+    <<: *cell
+    page: 1
+    rect: [399, 397.5, 472, 409.5]
+    doc: "Part I, line 8, person 3 --- State (two-letter abbreviation)"
+    example: "CA"
+  officer_3_zip:
+    <<: *cell
+    page: 1
+    rect: [478, 397.5, 573, 409.5]
+    doc: "Part I, line 8, person 3 --- ZIP code + 4"
+    example: "90000-0000"
+  # Part I, line 8 --- fourth officer/director/trustee row
+  officer_4_first:
+    <<: *cell
+    page: 1
+    rect: [39, 373.5, 206, 385.5]
+    doc: "Part I, line 8, person 4 --- First name"
+    example: "Alex4"
+  officer_4_last:
+    <<: *cell
+    page: 1
+    rect: [212, 373.5, 393, 385.5]
+    doc: "Part I, line 8, person 4 --- Last name"
+    example: "Example"
+  officer_4_title:
+    <<: *cell
+    page: 1
+    rect: [399, 373.5, 573, 385.5]
+    doc: "Part I, line 8, person 4 --- Title(s): every office held, on this one line"
+  officer_4_street:
+    <<: *cell
+    page: 1
+    rect: [39, 349.5, 206, 361.5]
+    doc: "Part I, line 8, person 4 --- Street address (the organization's address may be used)"
+  officer_4_city:
+    <<: *cell
+    page: 1
+    rect: [212, 349.5, 393, 361.5]
+    doc: "Part I, line 8, person 4 --- City"
+  officer_4_state:
+    <<: *cell
+    page: 1
+    rect: [399, 349.5, 472, 361.5]
+    doc: "Part I, line 8, person 4 --- State (two-letter abbreviation)"
+    example: "CA"
+  officer_4_zip:
+    <<: *cell
+    page: 1
+    rect: [478, 349.5, 573, 361.5]
+    doc: "Part I, line 8, person 4 --- ZIP code + 4"
+    example: "90000-0000"
+  # Part I, line 8 --- fifth officer/director/trustee row
+  officer_5_first:
+    <<: *cell
+    page: 1
+    rect: [39, 325.5, 206, 337.5]
+    doc: "Part I, line 8, person 5 --- First name"
+    example: "Alex5"
+  officer_5_last:
+    <<: *cell
+    page: 1
+    rect: [212, 325.5, 393, 337.5]
+    doc: "Part I, line 8, person 5 --- Last name"
+    example: "Example"
+  officer_5_title:
+    <<: *cell
+    page: 1
+    rect: [399, 325.5, 573, 337.5]
+    doc: "Part I, line 8, person 5 --- Title(s): every office held, on this one line"
+  officer_5_street:
+    <<: *cell
+    page: 1
+    rect: [39, 301.5, 206, 313.5]
+    doc: "Part I, line 8, person 5 --- Street address (the organization's address may be used)"
+  officer_5_city:
+    <<: *cell
+    page: 1
+    rect: [212, 301.5, 393, 313.5]
+    doc: "Part I, line 8, person 5 --- City"
+  officer_5_state:
+    <<: *cell
+    page: 1
+    rect: [399, 301.5, 472, 313.5]
+    doc: "Part I, line 8, person 5 --- State (two-letter abbreviation)"
+    example: "CA"
+  officer_5_zip:
+    <<: *cell
+    page: 1
+    rect: [478, 301.5, 573, 313.5]
+    doc: "Part I, line 8, person 5 --- ZIP code + 4"
+    example: "90000-0000"
+  website:
+    <<: *cell
+    page: 1
+    rect: [212, 288.6, 573, 299]
+    doc: "Part I, line 9a --- website as of the filing date; blank if none"
+    example: "https://example.org"
+  email:
+    <<: *cell
+    page: 1
+    rect: [200, 276.6, 573, 287.6]
+    doc: "Part I, line 9b --- organization email (optional; the IRS sends educational information there)"
+    example: "info@example.org"
+
+  # ---- Part II. Organizational Structure (page 1) ----
+  formation_date:
+    <<: *cell
+    page: 1
+    rect: [375, 192.6, 447, 202.5]
+    doc: "Part II, line 3 --- MMDDYYYY. Corporation: the date the state filed the articles (the endorsed filing date, not the signing or submission date); association: date adopted; trust: date funded. An amendment made to meet 501(c)(3) moves this date (see the instructions)"
+    pattern: '(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{4}'
+    pattern_doc: "the form asks for MMDDYYYY, eight digits, e.g. 01152026"
+    example: "01152026"
+  formation_state:
+    <<: *cell
+    page: 1
+    rect: [209, 180.6, 374, 190.5]
+    doc: "Part II, line 4 --- the jurisdiction under whose law the organization was incorporated or formed (not necessarily where it is located)"
+    example: "California"
+
+  # ---- Part III. Your Specific Activities (page 2) ----
+  activity_description:
+    sheet_only: true
+    fit: strict
+    max_chars: 250
+    max_chars_source: 'Instructions for Form 1023-EZ (Rev. January 2025), Part III, Line 1, p. 5: "Briefly describe your mission or most significant activities (limit 250 characters)"'
+    doc: "Part III, line 1 --- mission or most significant actual or planned activities, at most 250 characters. Not a restatement of the articles' purposes, nothing speculative. Pay.gov only (not on the 2014 PDF)"
+    example: "We further educational purposes by operating a free after-school homework club for children in our town."
+  ntee_code:
+    <<: *cell
+    page: 2
+    rect: [425, 708.6, 504, 718.5]
+    doc: "Part III, line 2 (2014 PDF line 1) --- three-character NTEE code from the list at the end of the instructions"
+    pattern: '[A-Z][0-9][0-9A-Z]'
+    pattern_doc: "an NTEE code is three characters: a letter, a digit, then a digit or letter (e.g. B90, A6A)"
+    example: "B90"
+
+  # ---- Part VI. Signature (page 3) ----
+  signer_name:
+    <<: *cell
+    page: 3
+    rect: [87, 540.6, 302, 552]
+    doc: "Part VI --- typed name of the signer, who must be an officer, director or trustee listed in Part I, line 8"
+    example: "Alex Example"
+  signer_title:
+    <<: *cell
+    page: 3
+    rect: [361, 540.6, 575, 552]
+    doc: "Part VI --- title or authority of the signer"
+    example: "President"
+  signature_date:
+    <<: *cell
+    page: 3
+    rect: [368, 504.6, 569, 516]
+    doc: "Part VI --- date of signing. Leave blank unless the human gives the date; Pay.gov records it when the signer submits"
+
+checkboxes:
+  # ---- Before Part I ----
+  eligibility_attested:
+    page: 1
+    rect: [40, 684.6, 48, 692.6]
+    doc: "Top of form --- attests the Eligibility Worksheet was completed, the organization is eligible, and the 501(c)(3) requirements are read and understood. Set only when the human says the worksheet is done with every answer No"
+  gross_receipts_projected_yes:
+    sheet_only: true
+    doc: "Before Part I --- projected annual gross receipts over $50,000 in any of the next 3 years: Yes (makes the organization ineligible; file Form 1023). Pay.gov only"
+  gross_receipts_projected_no:
+    sheet_only: true
+    doc: "Before Part I --- projected annual gross receipts over $50,000 in any of the next 3 years: No. Pay.gov only"
+  gross_receipts_past_yes:
+    sheet_only: true
+    doc: "Before Part I --- annual gross receipts over $50,000 in any of the past 3 years: Yes (ineligible). Pay.gov only"
+  gross_receipts_past_no:
+    sheet_only: true
+    doc: "Before Part I --- annual gross receipts over $50,000 in any of the past 3 years: No. Pay.gov only"
+  total_assets_yes:
+    sheet_only: true
+    doc: "Before Part I --- total assets (fair market value) over $250,000: Yes (ineligible). Pay.gov only"
+  total_assets_no:
+    sheet_only: true
+    doc: "Before Part I --- total assets (fair market value) over $250,000: No. Pay.gov only"
+
+  # ---- Part II ----
+  entity_corporation:
+    page: 1
+    rect: [60.8, 230, 68.8, 238]
+    doc: "Part II, line 1 --- Corporation (incorporated under nonprofit or nonstock law). LLCs cannot use this form"
+  entity_association:
+    page: 1
+    rect: [158.9, 230, 166.9, 238]
+    doc: "Part II, line 1 --- Unincorporated association (at least two members signed a written document)"
+  entity_trust:
+    page: 1
+    rect: [324.5, 230, 332.5, 238]
+    doc: "Part II, line 1 --- Trust"
+  organizing_document_attested:
+    page: 1
+    rect: [60.8, 218, 68.8, 226]
+    doc: "Part II, line 2 --- attests the necessary organizing document exists (a corporation's articles must show certification of filing by the state)"
+  purpose_clause_attested:
+    page: 1
+    rect: [60.7, 158, 68.7, 166]
+    doc: "Part II, line 5 --- attests the organizing document limits purposes to 501(c)(3) purposes"
+  no_nonexempt_powers_attested:
+    page: 1
+    rect: [61.2, 122, 69.2, 130]
+    doc: "Part II, line 6 --- attests the organizing document does not expressly empower more than insubstantial non-exempt activity"
+  dissolution_clause_attested:
+    page: 1
+    rect: [61.4, 62, 69.4, 70]
+    doc: "Part II, line 7 --- attests the organizing document dedicates assets to 501(c)(3) purposes on dissolution, or state law does"
+
+  # ---- Part III (page 2) ----
+  purpose_charitable:
+    page: 2
+    rect: [57.9, 662, 65.9, 670]
+    doc: "Part III, line 3 (2014 PDF line 2) --- Charitable"
+  purpose_religious:
+    page: 2
+    rect: [230.7, 662, 238.7, 670]
+    doc: "Part III, line 3 --- Religious"
+  purpose_educational:
+    page: 2
+    rect: [389.1, 662, 397.1, 670]
+    doc: "Part III, line 3 --- Educational"
+  purpose_scientific:
+    page: 2
+    rect: [57.9, 650, 65.9, 658]
+    doc: "Part III, line 3 --- Scientific"
+  purpose_literary:
+    page: 2
+    rect: [230.7, 650, 238.7, 658]
+    doc: "Part III, line 3 --- Literary"
+  purpose_public_safety_testing:
+    page: 2
+    rect: [389.1, 650, 397.1, 658]
+    doc: "Part III, line 3 --- Testing for public safety"
+  purpose_amateur_sports:
+    page: 2
+    rect: [57.9, 638, 65.9, 646]
+    doc: "Part III, line 3 --- To foster national or international amateur sports competition"
+  purpose_prevent_cruelty:
+    page: 2
+    rect: [389.1, 638, 397.1, 646]
+    doc: "Part III, line 3 --- Prevention of cruelty to children or animals"
+  prohibitions_attested:
+    page: 2
+    rect: [57.6, 530, 65.6, 538]
+    doc: "Part III, line 4 (2014 PDF line 3) --- attests no political campaign activity, no inurement, no more than insubstantial non-exempt purposes, no unrelated-business primary purpose, lobbying within limits, no substantial commercial-type insurance"
+  legislation_yes:
+    page: 2
+    rect: [504, 518, 512, 526]
+    doc: "Part III, line 5 (2014 PDF line 4) --- attempts to influence legislation: Yes (consider Form 5768)"
+  legislation_no:
+    page: 2
+    rect: [540, 518, 548, 526]
+    doc: "Part III, line 5 --- attempts to influence legislation: No"
+  compensation_yes:
+    page: 2
+    rect: [504, 494, 512, 502]
+    doc: "Part III, line 6 (2014 PDF line 5) --- compensation to officers, directors or trustees (salary, benefits, fringe, bonuses): Yes"
+  compensation_no:
+    page: 2
+    rect: [540, 494, 548, 502]
+    doc: "Part III, line 6 --- compensation to officers, directors or trustees: No"
+  payments_to_individuals_yes:
+    page: 2
+    rect: [504, 470, 512, 478]
+    doc: "Part III, line 7 (2014 PDF line 6) --- donates funds to or pays expenses for individuals (other than employees' business expenses): Yes"
+  payments_to_individuals_no:
+    page: 2
+    rect: [540, 470, 548, 478]
+    doc: "Part III, line 7 --- donates funds to or pays expenses for individuals: No"
+  foreign_activities_yes:
+    page: 2
+    rect: [504, 446, 512, 454]
+    doc: "Part III, line 8 (2014 PDF line 7) --- activities, grants or assistance outside the United States (territories count as inside): Yes"
+  foreign_activities_no:
+    page: 2
+    rect: [540, 446, 548, 454]
+    doc: "Part III, line 8 --- activities, grants or assistance outside the United States: No"
+  insider_transactions_yes:
+    page: 2
+    rect: [504, 422, 512, 430]
+    doc: "Part III, line 9 (2014 PDF line 8) --- financial transactions (loans, payments, rents, ...) with officers, directors, trustees or entities they own or control: Yes"
+  insider_transactions_no:
+    page: 2
+    rect: [540, 422, 548, 430]
+    doc: "Part III, line 9 --- financial transactions with officers, directors, trustees or their entities: No"
+  unrelated_business_income_yes:
+    page: 2
+    rect: [504, 410, 512, 418]
+    doc: "Part III, line 10 (2014 PDF line 9) --- unrelated business gross income of $1,000 or more in a tax year: Yes (Form 990-T)"
+  unrelated_business_income_no:
+    page: 2
+    rect: [540, 410, 548, 418]
+    doc: "Part III, line 10 --- unrelated business gross income of $1,000 or more: No"
+  gaming_yes:
+    page: 2
+    rect: [504, 398, 512, 406]
+    doc: "Part III, line 11 (2014 PDF line 10) --- bingo or other gaming: Yes"
+  gaming_no:
+    page: 2
+    rect: [540, 398, 548, 406]
+    doc: "Part III, line 11 --- bingo or other gaming: No"
+  disaster_relief_yes:
+    page: 2
+    rect: [504, 386, 512, 394]
+    doc: "Part III, line 12 (2014 PDF line 11) --- disaster relief: Yes"
+  disaster_relief_no:
+    page: 2
+    rect: [540, 386, 548, 394]
+    doc: "Part III, line 12 --- disaster relief: No"
+
+  # ---- Part IV. Foundation Classification (page 2) ----
+  church_school_hospital_yes:
+    sheet_only: true
+    doc: "Part IV, line 1 --- applying for recognition as a church, school or hospital (170(b)(1)(A)(i)-(iii)): Yes. A Yes means Form 1023-EZ cannot be used. Pay.gov only"
+  church_school_hospital_no:
+    sheet_only: true
+    doc: "Part IV, line 1 --- applying for recognition as a church, school or hospital: No. Pay.gov only"
+  public_charity_170b1Avi:
+    page: 2
+    rect: [58.8, 312.3, 66.8, 320.3]
+    doc: "Part IV, line 2a (2014 PDF line 1a) --- public charity, 509(a)(1) and 170(b)(1)(A)(vi): meets (or reasonably expects to meet) the one-third, or 10% facts-and-circumstances, public support test"
+  public_charity_509a2:
+    page: 2
+    rect: [58.3, 276.5, 66.3, 284.5]
+    doc: "Part IV, line 2b (2014 PDF line 1b) --- public charity, 509(a)(2): more than one-third support from gifts, grants, contributions, membership fees and exempt-function receipts, and not more than one-third from investment income and UBTI"
+  public_charity_government_college:
+    page: 2
+    rect: [59.2, 240.3, 67.2, 248.3]
+    doc: "Part IV, line 2c (2014 PDF line 1c) --- operated for the benefit of a governmental college or university, 509(a)(1) and 170(b)(1)(A)(iv)"
+  private_foundation_508e:
+    page: 2
+    rect: [58.3, 169.5, 66.3, 177.5]
+    doc: "Part IV, line 3 (2014 PDF line 2) --- private foundation: attests the organizing document has the section 508(e) provisions or state law supplies them"
+
+  # ---- Part V. Reinstatement After Automatic Revocation (page 3) ----
+  reinstatement_section4:
+    page: 3
+    rect: [58.8, 674, 66.8, 682]
+    doc: "Part V, line 1 --- retroactive reinstatement under section 4 of Rev. Proc. 2014-11. Only for an automatically revoked organization"
+  reinstatement_section7:
+    page: 3
+    rect: [59, 637, 67, 645]
+    doc: "Part V, line 2 --- reinstatement under section 7 of Rev. Proc. 2014-11, effective the filing date. Only for an automatically revoked organization"
+
+  # ---- Part VI. Signature (page 3) ----
+  perjury_declaration:
+    page: 3
+    rect: [38.9, 589, 46.9, 597]
+    doc: "Part VI --- the penalties-of-perjury box. LEAVE UNCHECKED: checking it is the signer's electronic signature on Pay.gov (Instructions, Part VI)"
+
+checkbox_groups:
+  - boxes: [gross_receipts_projected_yes, gross_receipts_projected_no]
+    require: exactly_one
+  - boxes: [gross_receipts_past_yes, gross_receipts_past_no]
+    require: exactly_one
+  - boxes: [total_assets_yes, total_assets_no]
+    require: exactly_one
+  - boxes: [entity_corporation, entity_association, entity_trust]
+    require: exactly_one
+  - boxes: [legislation_yes, legislation_no]
+    require: exactly_one
+  - boxes: [compensation_yes, compensation_no]
+    require: exactly_one
+  - boxes: [payments_to_individuals_yes, payments_to_individuals_no]
+    require: exactly_one
+  - boxes: [foreign_activities_yes, foreign_activities_no]
+    require: exactly_one
+  - boxes: [insider_transactions_yes, insider_transactions_no]
+    require: exactly_one
+  - boxes: [unrelated_business_income_yes, unrelated_business_income_no]
+    require: exactly_one
+  - boxes: [gaming_yes, gaming_no]
+    require: exactly_one
+  - boxes: [disaster_relief_yes, disaster_relief_no]
+    require: exactly_one
+  - boxes: [church_school_hospital_yes, church_school_hospital_no]
+    require: exactly_one
+  # "You may only check one box in Line 2"; line 3 is the alternative.
+  - boxes: [public_charity_170b1Avi, public_charity_509a2, public_charity_government_college, private_foundation_508e]
+    require: exactly_one
+  # Part V: "(Check only one box.)", and most applicants check none.
+  - boxes: [reinstatement_section4, reinstatement_section7]
+    require: at_most_one
+
+answer_sheet:
+  title: "FORM 1023-EZ --- ANSWER SHEET FOR PAY.GOV (not a filing)"
+  header: |
+    Form 1023-EZ is filed only electronically on Pay.gov (IRS.gov/Form1023EZ).
+    Transcribe each answer below into the matching Pay.gov line. Numbering
+    follows the Instructions for Form 1023-EZ (Rev. January 2025), which
+    describe the current online form; the PDF printed beside this sheet is
+    the June 2014 reference copy, whose numbering differs in Parts I, III
+    and IV. Verify every answer against the organization's records before
+    submitting; the signer, not this sheet, attests to them.
+  preamble_title: "Before Part I. Eligibility"
+  parts:
+    I: Identification of Applicant
+    II: Organizational Structure
+    III: Your Specific Activities
+    IV: Foundation Classification
+    V: Reinstatement After Automatic Revocation
+    VI: Signature
+  rows:
+    - {question: "Eligibility Worksheet completed; eligible; 501(c)(3) requirements read and understood", choice: {eligibility_attested: "Checked"}, none: "Not checked"}
+    - {question: "Annual gross receipts projected to exceed $50,000 in any of the next 3 years?", choice: {gross_receipts_projected_yes: "Yes", gross_receipts_projected_no: "No"}, note: "Worksheet question 1; Pay.gov's wording may differ"}
+    - {question: "Annual gross receipts exceeded $50,000 in any of the past 3 years?", choice: {gross_receipts_past_yes: "Yes", gross_receipts_past_no: "No"}, note: "Worksheet question 2; Pay.gov's wording may differ"}
+    - {question: "Total assets (fair market value) in excess of $250,000?", choice: {total_assets_yes: "Yes", total_assets_no: "No"}, note: "Worksheet question 3; Pay.gov's wording may differ"}
+    - {part: I, line: 1a, question: "Full name of organization", field: org_name}
+    - {part: I, line: 1b, question: "Care of name", field: care_of_name}
+    - {part: I, line: 1c, question: "Mailing address: number, street, and room/suite (or P.O. box)", field: mailing_street}
+    - {part: I, line: 1d, question: "Mailing address: city", field: mailing_city}
+    - {part: I, line: 1e, question: "Mailing address: state", field: mailing_state}
+    - {part: I, line: 1f, question: "Mailing address: ZIP code + 4", field: mailing_zip}
+    - {part: I, line: 2, question: "Employer identification number (EIN)", field: ein}
+    - {part: I, line: 3, question: "Month tax year ends (01–12)", field: tax_year_end_month}
+    - {part: I, line: 4, question: "Person to contact if more information is needed (name and title)", field: contact_person}
+    - {part: I, line: 5, question: "Contact telephone number", field: contact_phone}
+    - {part: I, line: 6, question: "Fax number", field: contact_fax}
+    - {part: I, line: 7, question: "User fee submitted", field: user_fee, note: "Pay.gov populates this line with the current fee"}
+    - {part: I, line: "8 (1)", question: "Officer, director or trustee 1: name", field: [officer_1_first, officer_1_last]}
+    - {part: I, line: "8 (1)", question: "Officer, director or trustee 1: title(s)", field: officer_1_title}
+    - {part: I, line: "8 (1)", question: "Officer, director or trustee 1: mailing address", field: [officer_1_street, officer_1_city, officer_1_state, officer_1_zip], join: ", "}
+    - {part: I, line: "8 (2)", question: "Officer, director or trustee 2: name", field: [officer_2_first, officer_2_last]}
+    - {part: I, line: "8 (2)", question: "Officer, director or trustee 2: title(s)", field: officer_2_title}
+    - {part: I, line: "8 (2)", question: "Officer, director or trustee 2: mailing address", field: [officer_2_street, officer_2_city, officer_2_state, officer_2_zip], join: ", "}
+    - {part: I, line: "8 (3)", question: "Officer, director or trustee 3: name", field: [officer_3_first, officer_3_last]}
+    - {part: I, line: "8 (3)", question: "Officer, director or trustee 3: title(s)", field: officer_3_title}
+    - {part: I, line: "8 (3)", question: "Officer, director or trustee 3: mailing address", field: [officer_3_street, officer_3_city, officer_3_state, officer_3_zip], join: ", "}
+    - {part: I, line: "8 (4)", question: "Officer, director or trustee 4: name", field: [officer_4_first, officer_4_last]}
+    - {part: I, line: "8 (4)", question: "Officer, director or trustee 4: title(s)", field: officer_4_title}
+    - {part: I, line: "8 (4)", question: "Officer, director or trustee 4: mailing address", field: [officer_4_street, officer_4_city, officer_4_state, officer_4_zip], join: ", "}
+    - {part: I, line: "8 (5)", question: "Officer, director or trustee 5: name", field: [officer_5_first, officer_5_last]}
+    - {part: I, line: "8 (5)", question: "Officer, director or trustee 5: title(s)", field: officer_5_title}
+    - {part: I, line: "8 (5)", question: "Officer, director or trustee 5: mailing address", field: [officer_5_street, officer_5_city, officer_5_state, officer_5_zip], join: ", "}
+    - {part: I, line: 9a, question: "Organization's website", field: website}
+    - {part: I, line: 9b, question: "Organization's email", field: email}
+    - {part: II, line: 1, question: "Entity type", choice: {entity_corporation: "Corporation", entity_association: "Unincorporated association", entity_trust: "Trust"}}
+    - {part: II, line: 2, question: "Necessary organizing document (attestation)", choice: {organizing_document_attested: "Checked"}, none: "Not checked"}
+    - {part: II, line: 3, question: "Formation date (MMDDYYYY)", field: formation_date}
+    - {part: II, line: 4, question: "State of formation", field: formation_state}
+    - {part: II, line: 5, question: "Purpose(s) clause (attestation)", choice: {purpose_clause_attested: "Checked"}, none: "Not checked"}
+    - {part: II, line: 6, question: "Activities not in furtherance of tax-exempt purposes (attestation)", choice: {no_nonexempt_powers_attested: "Checked"}, none: "Not checked"}
+    - {part: II, line: 7, question: "Dissolution clause (attestation)", choice: {dissolution_clause_attested: "Checked"}, none: "Not checked"}
+    - {part: III, line: 1, question: "Briefly describe your mission or most significant activities (limit 250 characters)", field: activity_description}
+    - {part: III, line: 2, question: "National Taxonomy of Exempt Entities (NTEE) code", field: ntee_code}
+    - {part: III, line: 3, question: "Exempt purposes (check all that apply)", choice: {purpose_charitable: "Charitable", purpose_religious: "Religious", purpose_educational: "Educational", purpose_scientific: "Scientific", purpose_literary: "Literary", purpose_public_safety_testing: "Testing for public safety", purpose_amateur_sports: "To foster national or international amateur sports competition", purpose_prevent_cruelty: "Prevention of cruelty to children or animals"}}
+    - {part: III, line: 4, question: "Prohibited or restricted activities (attestation)", choice: {prohibitions_attested: "Checked"}, none: "Not checked"}
+    - {part: III, line: 5, question: "Attempting to influence legislation. Do you or will you attempt to influence legislation?", choice: {legislation_yes: "Yes", legislation_no: "No"}}
+    - {part: III, line: 6, question: "Compensation to officers, directors, or trustees. Do you or will you pay compensation to any of your officers, directors, or trustees?", choice: {compensation_yes: "Yes", compensation_no: "No"}}
+    - {part: III, line: 7, question: "Donation of funds or payment of expenses to individuals. Do you or will you donate funds to or pay expenses for individual(s)?", choice: {payments_to_individuals_yes: "Yes", payments_to_individuals_no: "No"}}
+    - {part: III, line: 8, question: "Conducting activities or providing grants outside the United States. Do you or will you conduct activities or provide grants or other assistance to individual(s) or organization(s) outside the United States?", choice: {foreign_activities_yes: "Yes", foreign_activities_no: "No"}}
+    - {part: III, line: 9, question: "Financial transactions with officers, directors, or trustees. Do you or will you engage in financial transactions with any of your officers, directors, or trustees, or any entities they own or control?", choice: {insider_transactions_yes: "Yes", insider_transactions_no: "No"}}
+    - {part: III, line: 10, question: "Unrelated business gross income. Do you or will you have unrelated business gross income of $1,000 or more during a tax year?", choice: {unrelated_business_income_yes: "Yes", unrelated_business_income_no: "No"}}
+    - {part: III, line: 11, question: "Gaming activities. Do you or will you operate bingo or other gaming activities?", choice: {gaming_yes: "Yes", gaming_no: "No"}}
+    - {part: III, line: 12, question: "Disaster relief assistance. Do you or will you provide disaster relief?", choice: {disaster_relief_yes: "Yes", disaster_relief_no: "No"}}
+    - {part: IV, line: 1, question: "Are you applying for recognition as a church, school, or hospital (section 170(b)(1)(A)(i), (ii), or (iii))?", choice: {church_school_hospital_yes: "Yes", church_school_hospital_no: "No"}}
+    - {part: IV, line: 2a, question: "Public charity: meets the section 170(b)(1)(A)(vi) public support test (509(a)(1))", choice: {public_charity_170b1Avi: "Checked"}, none: "Not checked"}
+    - {part: IV, line: 2b, question: "Public charity: meets the section 509(a)(2) public support test", choice: {public_charity_509a2: "Checked"}, none: "Not checked"}
+    - {part: IV, line: 2c, question: "Public charity: operated for the benefit of a state or municipal college or university (509(a)(1) and 170(b)(1)(A)(iv))", choice: {public_charity_government_college: "Checked"}, none: "Not checked"}
+    - {part: IV, line: 3, question: "Private foundation: organizing document satisfies section 508(e), or state law does", choice: {private_foundation_508e: "Checked"}, none: "Not checked"}
+    - {part: V, line: 1, question: "Section 4 of Rev. Proc. 2014-11 (retroactive reinstatement)", choice: {reinstatement_section4: "Checked"}, none: "Not checked"}
+    - {part: V, line: 2, question: "Section 7 of Rev. Proc. 2014-11 (reinstatement effective the filing date)", choice: {reinstatement_section7: "Checked"}, none: "Not checked"}
+    - {part: VI, question: "Penalties-of-perjury declaration", choice: {perjury_declaration: "Checked"}, none: "Not checked --- the signer checks it on Pay.gov"}
+    - {part: VI, question: "Name of signer", field: signer_name}
+    - {part: VI, question: "Title or authority of signer", field: signer_title}
+    - {part: VI, question: "Date", field: signature_date, blank: "(blank --- dated by the signer on Pay.gov)"}
+
+agent_guide: |
+  WHAT THIS IS. IRS Form 1023-EZ, the streamlined application for
+  recognition of 501(c)(3) exemption. IT IS FILED ONLY ELECTRONICALLY ON
+  PAY.GOV (IRS.gov/Form1023EZ; the IRS "will not accept printed copy
+  submissions"). The PDF this descriptor fills is the IRS's June 2014
+  reference copy: a worksheet, a record copy, and something for the
+  board to read before the signer submits. Never present it as a
+  filing, never mail it. The deliverable is the answer sheet the fill
+  writes beside the PDF, <stem>.answers.txt, in the CURRENT Pay.gov
+  numbering (Instructions for Form 1023-EZ, Rev. January 2025).
+  THE ANSWER SHEET GOVERNS. Its Part / line / question structure is the
+  2025 instructions'; where it and the 2014 PDF disagree, the PDF is
+  wrong. Values are drawn on the PDF only where the 2014 page asks the
+  same question (often under a different line number).
+
+  The 2014 PDF lacks four things the current form asks, and they are
+  answer-sheet only (`sheet_only`): the gross-receipts and total-assets
+  questions before Part I, Part I line 1b (care-of name), Part III
+  line 1 (activity description, 250 characters, enforced: a longer
+  value makes the fill fail), and Part IV line 1 (church, school or
+  hospital). The PDF's Part III lines 1--11 are Pay.gov's 2--12, and its
+  Part IV 1a--1c and 2 are Pay.gov's 2a--2c and 3. Each field's doc
+  gives both numbers.
+
+  HOW TO FILL.
+    sc form fill f1023ez --data answers.yaml -o out/f1023ez.pdf
+  writes out/f1023ez.pdf and out/f1023ez.answers.txt. answers.yaml is
+  a flat map of the field and checkbox names listed below, e.g.
+    org_name: "Example Charitable Corp"
+    ein: "00-0000000"
+    tax_year_end_month: "12"        # quote it: YAML reads 12 as a number
+    formation_date: "01152026"      # MMDDYYYY, quoted
+    entity_corporation: true
+    legislation_no: true
+  Format checks (EIN NN-NNNNNNN, month 01-12, MMDDYYYY, three-character
+  NTEE code) are reported as warnings; a Yes/No pair set both ways, or
+  two boxes in one exactly-one group, fails the fill. No front matter is
+  needed (`--meta` is not used by this form).
+
+  WHAT THE FILLER NEVER DECIDES. Every attestation box (eligibility,
+  Part II lines 2, 5, 6, 7, Part III line 4, Part IV, Part V) is a
+  representation by the organization under penalties of perjury. Set
+  one only on the human's instruction, after the human has checked it
+  against the organizing documents and the books. Never set
+  `perjury_declaration`: checking it on Pay.gov is the signature. Leave
+  `signature_date` blank unless the human gives it, and `user_fee`
+  blank (Pay.gov fills it). Do not choose the Part IV classification:
+  it turns on the organization's actual and projected revenue sources
+  (the instructions' Line 2a and 2b step calculations); "you are solely
+  responsible to check the line ... that corresponds to your correct
+  foundation classification".
+
+  FACTS THE INSTRUCTIONS FIX.
+  - Line 1a: the name exactly as in the organizing document.
+  - Line 2: an EIN is required before Pay.gov will accept the form.
+  - Line 3: month the tax year ends; must agree with the bylaws.
+  - Line 8: up to five people, in this order: president/CEO/COO;
+    treasurer/CFO; chair; substantial-contributor insiders; insiders
+    related to one; other voting board members; other officers. One
+    line per person, listing every office held. The organization's
+    address may be used.
+  - Part II line 3: a corporation enters the date the state FILED its
+    articles (the endorsed filing date), MMDDYYYY. If the articles were
+    amended to satisfy 501(c)(3), the amendment date, unless the change
+    was nonsubstantive. Filing within 27 months after the end of the
+    month of formation makes exemption effective from formation.
+  - Part III line 1: actual or planned activities, not the articles'
+    purpose clause and nothing speculative; 250 characters.
+  - Part VI: the signer is an officer, director or trustee listed in
+    line 8 and authorized to sign; type name and title.
+
+  ELIGIBILITY WORKSHEET CHECKLIST (Instructions, Rev. January 2025,
+  pp. 14--22). The human answers every question before anything is
+  filled. ANY "Yes" means the organization is NOT eligible and must file
+  the full Form 1023. The filler records the human's answers; it does
+  not decide them.
+    [ ]  1. Projected annual gross receipts over $50,000 in any of the
+            next 3 years?
+    [ ]  2. Annual gross receipts over $50,000 in any of the past 3 years?
+    [ ]  3. Total assets (fair market value) over $250,000?
+    [ ]  4. Formed under the laws of a foreign country?
+    [ ]  5. Mailing address in a foreign country?
+    [ ]  6. Successor to, or controlled by, an entity suspended under
+            section 501(p) (terrorist organizations)?
+    [ ]  7. Organized as an entity other than a corporation,
+            unincorporated association or trust (an LLC answers Yes)?
+    [ ]  8. Formed as a for-profit entity?
+    [ ]  9. Successor to a for-profit entity?
+    [ ] 10. Previously revoked, or successor to a revoked organization
+            (other than an automatic revocation for not filing 990s)?
+    [ ] 11. Currently or previously exempt under another section of
+            501(a)?
+    [ ] 12. A church or convention or association of churches,
+            170(b)(1)(A)(i)?
+    [ ] 13. A school, college or university, 170(b)(1)(A)(ii)?
+    [ ] 14. A hospital or medical research organization,
+            170(b)(1)(A)(iii), or a hospital organization, 501(r)(2)(A)(i)?
+    [ ] 15. An agricultural research organization, 170(b)(1)(A)(ix)?
+    [ ] 16. Applying as a cooperative hospital service organization,
+            501(e)?
+    [ ] 17. Applying as a cooperative service organization of operating
+            educational organizations, 501(f)?
+    [ ] 18. Applying as a qualified charitable risk pool, 501(n)?
+    [ ] 19. Requesting classification as a supporting organization,
+            509(a)(3)?
+    [ ] 20. Is a substantial purpose to provide credit counseling
+            (budgeting, personal finance, financial literacy, mortgage
+            foreclosure assistance, other consumer credit)?
+    [ ] 21. Investing 5% or more of total assets in securities or funds
+            that are not publicly traded?
+    [ ] 22. Participating in partnerships sharing losses with partners
+            other than 501(c)(3) organizations?
+    [ ] 23. Selling carbon credits or carbon offsets?
+    [ ] 24. A Health Maintenance Organization (HMO)?
+    [ ] 25. An Accountable Care Organization, or engaging in ACO
+            activities?
+    [ ] 26. Maintaining one or more donor advised funds?
+    [ ] 27. Organized and operated exclusively for testing for public
+            safety and requesting 509(a)(4) classification?
+    [ ] 28. Requesting classification as a private operating foundation?
+    [ ] 29. A private foundation applying for reinstatement after
+            automatic revocation and asking to become a public charity?
+    [ ] 30. Applying for retroactive reinstatement under section 5 or 6
+            of Rev. Proc. 2014-11?
+    [ ] 31. Previously received a ruling or determination letter denying
+            recognition of exemption?
+    [ ] 32. Previously determined to be ineligible to file Form 1023-EZ?
+    [ ] 33. Conducting activities involving Schedule I or II controlled
+            substances prohibited by federal law, whatever state law
+            says?
+    [ ] 34. Exchanging, creating or distributing digital assets?
+  The worksheet is not submitted, but keep the completed one with the
+  organization's records. Read the full question and its explanation in
+  the instructions before answering; the summaries above are
+  paraphrases.
+
+  BEFORE AND AFTER. Read the instructions in full
+  (https://www.irs.gov/pub/irs-pdf/i1023ez.pdf); check IRS.gov for a
+  newer revision than January 2025 and for the current user fee. If
+  approved, the application is open to public inspection: no Social
+  Security numbers anywhere. An organization may have to file Form
+  990-series returns (or 990-N) even while the application is pending.

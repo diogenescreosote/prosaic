@@ -7,8 +7,10 @@ prosaic entity matter (ADR-0051). Layout:
 
 ```
 START HERE.md     Front page for any reader; current state, with sources
-JOURNAL.md        Journal of acts: every official act, numbered and dated, append-only
-assets/           The record book, in numbered sections; assets/INDEX.md lists every document
+assets/           The record book, in numbered sections, with three files beside them:
+  LAYOUT.md         what goes in each section, and what does not
+  INDEX.md          every document, with its date and status
+  JOURNAL.md        journal of acts: every official act, numbered and dated, append-only
 inbox/            Drop zone for new material, unprocessed by definition
 processed_files/  Canonical raw bytes of triaged inbox material
 derived/          Text layers and OCR copies of the record (regenerable)

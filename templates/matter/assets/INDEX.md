@@ -1,9 +1,5 @@
-# assets/ — Evidence records, exhibit-ready and AI-triageable
+# Index of evidence
 
-This file is the authoritative description of everything under
-`assets/`; any change to the tree must update it in the same change.
-
-Conventions (see matter CLAUDE.md): every PDF text-searchable (original
-or its OCR'd copy under `derived/ocr/`) with page-marked text under
-`derived/text/`; images have transcriptions there too; audio has speaker-attributed local
-transcripts; originals are never modified.
+Every item in this folder, by topic, with its date, source and what
+it shows. Originals are kept exactly as received; searchable text and
+OCR copies are kept separately, outside this folder.

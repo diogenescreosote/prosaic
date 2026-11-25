@@ -152,11 +152,20 @@ browser. Its contract:
   Consents`, `04 Directors and Officers`, `05 Other Official Acts`,
   `06 Tax Status`, `07 Government Filings`, `08 Litigation`,
   `09 Finances`, `10 Correspondence`. Each exists from the scaffold,
-  empty if there is nothing in it. Records are PDFs (or the received
-  format) named `YYYY-MM-DD_what_it_is`; derived text stays under
-  `derived/`.
+  empty if there is nothing in it, and the scaffold puts nothing else
+  there but three files: `LAYOUT.md` (what goes in each section and
+  what does not), `INDEX.md` (every record, with its status) and
+  `JOURNAL.md` (the journal of acts, below). No `assets/gmail/` (no
+  matter of any type starts with a mail connector; the gmail
+  connector creates its directory on its first pull if one is
+  configured later), and no notes to tools in any of the three, which
+  are handed to readers as they stand: no HTML comments, no tool
+  names; the rules for keeping them live in the matter's `AGENTS.md`.
+  Records are PDFs (or the received format) named
+  `YYYY-MM-DD_what_it_is`; derived text stays under `derived/`.
 - **`START HERE.md` is the front page**: the folder explained in
-  plain language, and a "Where things stand" table of the entity's
+  plain language (pointing to `assets/LAYOUT.md` for the sections
+  rather than repeating them), and a "Where things stand" table of the entity's
   current facts, each citing its record, updated in the same change
   as the triage that alters one.
 - **Every INDEX row carries a status** (`filed`, `acknowledged`,
@@ -167,7 +176,7 @@ browser. Its contract:
 - **No litigation-only directories.** A proceeding involving the
   entity is its own litigation matter, linked by `related_matters:`.
 - **Inbox is still the only way in** (promise 6).
-- **`JOURNAL.md` is the journal of acts** (ADR-0052): one numbered,
+- **`assets/JOURNAL.md` is the journal of acts** (ADR-0052): one numbered,
   dated entry per memorializable act (filings, adoptions, votes and
   consents, elections and removals, hiring and firing, authorized
   commitments, delegations, exercises of approval or veto rights,
@@ -180,7 +189,13 @@ browser. Its contract:
   hoped for: `sc journal check` validates the form and compares the
   journal to HEAD, and the commit hook refuses a staged journal that
   fails either, unless the commit carries the human's
-  `Journal-Override:` footer. *(tested: tests/test_entity_journal.py)*
+  `Journal-Override:` footer. It lives in the record book so it
+  travels with `assets/`; an older matter that keeps it at the root as
+  `JOURNAL.md` is still read there until it moves, and a `git mv` to
+  `assets/JOURNAL.md` is checked against HEAD's root text, so a pure
+  move passes and an unannotated edit made with the move fails.
+  *(tested: tests/test_entity_journal.py)*
 
 *(tested: tests/test_entity_matter.py pins the scaffold: sections,
-front page, absent litigation directories, type, contract addendum)*
+the three files beside them and their freedom from tool notes, front
+page, absent litigation directories, type, contract addendum)*

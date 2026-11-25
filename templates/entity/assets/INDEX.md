@@ -1,14 +1,15 @@
 # Index of records
 
-Every document in this folder, by section. Status: `filed`,
-`acknowledged`, `as-submitted`, `executed`, `copy`, `not-in-hand`
-(see `../START HERE.md`). A status is recorded from the face of the
-document by the person filing it, never inferred.
+Every document in this folder, by section. Each has a status, read
+from the face of the document:
 
-<!-- prosaic: one row per record, in the same change that adds,
-     renames or replaces it (specs/matter.md promise 1). Text
-     sidecars and OCR copies live under derived/, never here. Keep
-     the sections in the order of the folders. -->
+- **filed**: bears the agency's endorsement.
+- **acknowledged**: an agency's receipt or confirmation; not the
+  endorsed document.
+- **as-submitted**: our copy of what was sent, with no agency mark.
+- **executed**: a signed original, or a scan of one.
+- **copy**: an unsigned copy of something signed elsewhere.
+- **not-in-hand**: known to exist, not yet in this folder.
 
 ## 01 Formation
 

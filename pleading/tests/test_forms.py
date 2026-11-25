@@ -189,6 +189,8 @@ def test_descriptor_matches_blank(form_id):
         if spec.get("map") and spec["map"] not in widgets:
             missing.append(f"field {name} -> {spec['map']}")
     for name, spec in (desc.get("checkboxes") or {}).items():
+        if spec.get("sheet_only"):
+            continue  # an online form's question with no place on the blank
         if not spec.get("map"):
             # Hand-authored geometry (e.g. a radio pair whose widgets
             # share one qualified name): a rect is the whole contract.

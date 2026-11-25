@@ -78,7 +78,7 @@ what this case says?"
 | `Exhibits:` | when exhibit letters shift | the change cascades into every pleading citing them |
 | `Drafted-by:` | on `draft` touching `src/` | `agent`, `human`, or `agent, revised by human` |
 | `Co-Authored-By:` | agent-assisted commits | standard git attribution |
-| `Journal-Override:` | only on the human's explicit word, never added by an agent | lets an unannotated edit of an entity's append-only `JOURNAL.md` through (ADR-0052) |
+| `Journal-Override:` | only on the human's explicit word, never added by an agent | lets an unannotated edit of an entity's append-only `assets/JOURNAL.md` through (ADR-0052) |
 
 `Verified:` and `Drafted-by:` are the two that earn their keep over
 time. "Did a human check this transcript before we quoted it?" and
@@ -188,8 +188,11 @@ the moment to be argued with by a hook. `--no-verify` bypasses it
 entirely.
 
 One check is not about the message: when the commit stages an entity
-matter's `JOURNAL.md`, the hook runs `sc journal check --staged` on
-it, and a malformed journal, or an edit that is not an append and
-carries no `> **Amended ...**` note, fails the commit. The human may
-let such an edit through with a `Journal-Override: <reason>` footer
-(ADR-0052).
+matter's `assets/JOURNAL.md` (or an older matter's root
+`JOURNAL.md`), the hook runs `sc journal check --staged` on it, and a
+malformed journal, or an edit that is not an append and carries no
+`> **Amended ...**` note, fails the commit. The human may let such an
+edit through with a `Journal-Override: <reason>` footer (ADR-0052).
+Moving an older journal into place (`git mv JOURNAL.md
+assets/JOURNAL.md`) is checked against HEAD's root file: the move
+alone passes, an edit made with it is held to the same rule.

@@ -406,6 +406,12 @@ Every document moved from `inbox/` into `assets/`:
 2. **Update `assets/INDEX.md` in the same change.** INDEX.md is the
    authoritative description of the evidence and must never drift from
    disk.
+3. **`assets/` carries no instructions to tools or agents.** It is
+   what is handed to a lawyer, accountant or court: no `<!-- ... -->`
+   comments, no tool names, no notes on how the folder is kept, in
+   INDEX.md or anywhere under `assets/`. Those rules live in the
+   contracts (`AGENTS.md`). A matter starts with no `assets/gmail/`;
+   the gmail connector creates it on its first pull, if configured.
 
 Original bytes of anything newly triaged belong in `processed_files/`.
 
