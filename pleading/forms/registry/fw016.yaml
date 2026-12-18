@@ -1,0 +1,320 @@
+# APP-016/FW-016 — Order on Court Fee Waiver (Court of Appeal or
+# Supreme Court) (Judicial Council of California)
+#
+# Two pages. The reviewing court's order on a Request to Waive Court
+# Fees (FW-001) made for an appeal, a writ petition or a petition for
+# review. The applicant fills only the identifying part: items 1 to 3,
+# the court name and address box, and the case number and case name.
+# Item 4 (granted, denied, or set for hearing), the hearing details and
+# the signature belong to the court.
+#
+# One form with two numbers: courts.ca.gov serves the same file as
+# app016.pdf and fw016.pdf. LiveCycle (XFA) blank; every widget below
+# was matched to the printed form by position on a rasterized fill, not
+# by its name. Three widgets are named OrderSpec (items 4a, 4b, 4c,
+# on-states /1, /2, /3) under different parents, so the maps carry the
+# full qualified names.
+
+form: fw016
+title: Order on Court Fee Waiver (Court of Appeal or Supreme Court)
+domain: ca/appellate
+revision: "2010-07"           # footer: "Rev. July 1, 2010 ... APP-016/FW-016"
+source_url: https://courts.ca.gov/documents/fw016.pdf
+blank: fw016.pdf
+technology: overlay
+
+# No esign_parties: the only signature is the judicial officer's or the
+# clerk's, never ours to place.
+
+# Ruled answer blocks (item 2 and the court's own in item 4) print
+# rules about 14 pt apart, and their widgets do not sit on them. Each
+# such field carries a hand-authored rect: and a font_size: chosen so
+# the engine's line pitch (1.15 em) equals the rule pitch and each
+# baseline rests just above a rule (found by rendering). Item 2's first
+# short rule, beside the printed prompt, is left empty: the block
+# starts on the first full-width rule.
+
+# Static gray rectangle and its text on page 2 ("For your protection
+# and privacy, please press the Clear This Form button...") are page
+# content, not an annotation, so the flatten cannot remove them;
+# painted over instead.
+whiteouts:
+  - page: 2
+    rect: [35, 8, 249.5, 33.5]
+
+fields:
+  # -- Right column: court and case number ----------------------------------
+  court_info:
+    map: "APP-016_FW-016[0].Page1[0].RightCaption[0].CourtInfo[0]"
+    page: 1
+    fit: shrink_wrap
+    doc: >-
+      "Fill in court name and street address": the REVIEWING court (the
+      Court of Appeal district and division, or the Supreme Court) and
+      its street address, on up to four lines. No auto binding: the
+      matter's court_* keys name the superior court, which is the wrong
+      court for this box.
+    default: ""
+    example: "Court of Appeal, First Appellate District\n100 Sample Street\nExampleville, CA 90000"
+  appellate_case_number:
+    map: "APP-016_FW-016[0].Page1[0].RightCaption[0].CaseNumber[0]"
+    page: 1
+    doc: >-
+      "Court of Appeal or Supreme Court Case Number" (e.g. A000000).
+      Leave empty when the request is submitted with the notice of
+      appeal or petition and no number has been assigned. No auto
+      binding: case_number is the superior court's number.
+    default: ""
+    example: "A000000"
+
+  # -- Item 1: the person who asked ------------------------------------------
+  applicant_name:
+    map: "APP-016_FW-016[0].Page1[0].List1[0].li1[0].PersonWaivingName[0]"
+    page: 1
+    auto: filer_name_bare
+    doc: "Item 1: name of the person who asked the court to waive fees"
+  applicant_street:
+    map: "APP-016_FW-016[0].Page1[0].List1[0].li1[0].FillText23[0]"
+    page: 1
+    auto: filer_street
+    doc: "Item 1: street address"
+  applicant_city:
+    map: "APP-016_FW-016[0].Page1[0].List1[0].li1[0].FillText21[0]"
+    page: 1
+    auto: filer_city
+    doc: "Item 1: city"
+  applicant_state:
+    map: "APP-016_FW-016[0].Page1[0].List1[0].li1[0].FillText20[0]"
+    page: 1
+    auto: filer_state
+    doc: "Item 1: state"
+    example: "CA"
+  applicant_zip:
+    map: "APP-016_FW-016[0].Page1[0].List1[0].li1[0].FillText22[0]"
+    page: 1
+    auto: filer_zip
+    doc: "Item 1: zip"
+    example: "90000"
+  applicant_phone:
+    map: "APP-016_FW-016[0].Page1[0].List1[0].li1[0].FillText212[0]"
+    page: 1
+    auto: phone
+    doc: "Item 1: phone number"
+
+  # -- Item 2: lawyer ----------------------------------------------------------
+  lawyer:
+    map: "APP-016_FW-016[0].Page1[0].List2[0].li1[0].FillText13[0]"
+    page: 1
+    rect: [57, 557, 392.4, 602.1]   # the ruled lines, not the widget
+    font_size: 12.13
+    align: left
+    valign: top
+    fit: shrink_wrap
+    doc: >-
+      Item 2: the applicant's lawyer, if there is one (name, address,
+      phone number, e-mail and State Bar number). Empty for a
+      self-represented applicant.
+    default: ""
+
+  # -- Item 3 --------------------------------------------------------------------
+  request_filed_date:
+    map: "APP-016_FW-016[0].Page1[0].List3[0].li1[0].T29[0]"
+    page: 1
+    doc: >-
+      Item 3: the date the Request to Waive Court Fees (FW-001) was
+      filed. Leave empty when the request and this form are submitted
+      together and the filing date is not yet known.
+    default: ""
+    example: "January 2, 2026"
+
+  # -- Item 4a, 4b: COURT USE ONLY -------------------------------------------
+  order_other_fees:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lia[0].FillText12[0]"
+    page: 1
+    doc: "Item 4a, COURT USE ONLY --- other fees waived (specify); LEAVE BLANK"
+    default: ""
+  order_incomplete_items:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].sublistb[0].Li1[0].FillText135[0]"
+    page: 1
+    rect: [112, 345.5, 575, 376.4]   # the ruled lines, not the widget
+    font_size: 12.17
+    align: left
+    valign: top
+    fit: shrink_wrap
+    doc: "Item 4b(1), COURT USE ONLY --- incomplete items; LEAVE BLANK"
+    default: ""
+  order_not_eligible_reasons:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].sublistb[0].Li2[0].FillText14[0]"
+    page: 1
+    rect: [240, 301.5, 576, 332.4]   # the ruled lines, not the widget
+    font_size: 12.17
+    align: left
+    valign: top
+    fit: shrink_wrap
+    doc: "Item 4b(2), COURT USE ONLY --- reasons not eligible; LEAVE BLANK"
+    default: ""
+  order_eligibility_issue:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].sublistb[0].Li3[0].FillText16[0]"
+    page: 1
+    rect: [166, 220.6, 570, 251.5]   # the ruled lines, not the widget
+    font_size: 12.17
+    align: left
+    valign: top
+    fit: shrink_wrap
+    doc: "Item 4b(3), COURT USE ONLY --- eligibility question; LEAVE BLANK"
+    default: ""
+  order_additional_documents:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].sublistb[0].Li3[0].FillText29[0]"
+    page: 1
+    rect: [112, 121.5, 572, 180.4]   # the ruled lines, not the widget
+    font_size: 12.17
+    align: left
+    valign: top
+    fit: shrink_wrap
+    doc: "Item 4b(3), COURT USE ONLY --- additional documents to file; LEAVE BLANK"
+    default: ""
+
+  # -- Page 2 header -----------------------------------------------------------
+  case_name_p2:
+    map: "APP-016_FW-016[0].Page2[0].PxHeader[0].CaseName[0]"
+    page: 2
+    fit: shrink_wrap
+    auto: short_title
+    doc: "Page 2 header: Court of Appeal/Supreme Court case name"
+  appellate_case_number_p2:
+    map: "APP-016_FW-016[0].Page2[0].PxHeader[0].CaseNumber[0]"
+    page: 2
+    doc: "Page 2 header: the same number as appellate_case_number"
+    default: ""
+    example: "A000000"
+
+  # -- Item 4c and signature: COURT USE ONLY ---------------------------------
+  hearing_date:
+    map: "APP-016_FW-016[0].Page2[0].List4[0].sublist1[0].HearingDate3[0]"
+    page: 2
+    doc: "Item 4c, COURT USE ONLY --- hearing date; LEAVE BLANK"
+    default: ""
+  hearing_time:
+    map: "APP-016_FW-016[0].Page2[0].List4[0].sublist1[0].HearingTime[0]"
+    page: 2
+    doc: "Item 4c, COURT USE ONLY --- hearing time; LEAVE BLANK"
+    default: ""
+  hearing_dept:
+    map: "APP-016_FW-016[0].Page2[0].List4[0].sublist1[0].HearingDept[0]"
+    page: 2
+    doc: "Item 4c, COURT USE ONLY --- department; LEAVE BLANK"
+    default: ""
+  hearing_court:
+    map: "APP-016_FW-016[0].Page2[0].List4[0].sublist1[0].HearingCourt_ft[0]"
+    page: 2
+    rect: [150, 591, 471, 635.9]   # the ruled lines, not the widget
+    font_size: 12.17
+    align: left
+    valign: top
+    fit: shrink_wrap
+    doc: "Item 4c, COURT USE ONLY --- court name and address if different; LEAVE BLANK"
+    default: ""
+  hearing_proof:
+    map: "APP-016_FW-016[0].Page2[0].List4[0].sublist1[0].FillText33[0]"
+    page: 2
+    rect: [92, 521.5, 574, 566.6]   # the ruled lines, not the widget
+    font_size: 12.17
+    align: left
+    valign: top
+    fit: shrink_wrap
+    doc: "Item 4c, COURT USE ONLY --- proof to bring; LEAVE BLANK"
+    default: ""
+  order_date:
+    map: "APP-016_FW-016[0].Page2[0].Sigs[0].FillText26[0]"
+    page: 2
+    doc: "COURT USE ONLY --- date of the order; LEAVE BLANK"
+    default: ""
+
+checkboxes:
+  order_granted:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lia[0].OrderSpec[0]"
+    on_value: "/1"
+    doc: "Item 4a, COURT USE ONLY --- request granted; LEAVE BLANK"
+  order_other_fees_box:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lia[0].CheckBox2[0]"
+    on_value: "/Yes"
+    doc: "Item 4a, COURT USE ONLY --- other fees waived; LEAVE BLANK"
+  order_denied:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].OrderSpec[0]"
+    on_value: "/2"
+    doc: "Item 4b, COURT USE ONLY --- request denied; LEAVE BLANK"
+  order_denied_incomplete:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].sublistb[0].Li1[0].CheckBox4[0]"
+    on_value: "/Yes"
+    doc: "Item 4b(1), COURT USE ONLY --- request incomplete; LEAVE BLANK"
+  order_denied_not_eligible:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].sublistb[0].Li2[0].CheckBox5[0]"
+    on_value: "/Yes"
+    doc: "Item 4b(2), COURT USE ONLY --- not eligible; LEAVE BLANK"
+  order_denied_substantial_question:
+    map: "APP-016_FW-016[0].Page1[0].List4[0].Lib[0].sublistb[0].Li3[0].CheckBox6[0]"
+    on_value: "/Yes"
+    doc: "Item 4b(3), COURT USE ONLY --- substantial question on eligibility; LEAVE BLANK"
+  order_hearing:
+    map: "APP-016_FW-016[0].Page2[0].List4[0].sublist1[0].OrderSpec[0]"
+    on_value: "/3"
+    doc: "Item 4c, COURT USE ONLY --- more information needed, hearing set; LEAVE BLANK"
+  hearing_bring_proof:
+    map: "APP-016_FW-016[0].Page2[0].List4[0].sublist1[0].CheckBox8[0]"
+    on_value: "/Yes"
+    doc: "Item 4c, COURT USE ONLY --- bring the following proof; LEAVE BLANK"
+  signed_by_judicial_officer:
+    map: "APP-016_FW-016[0].Page2[0].Sigs[0].sigDef[0]"
+    on_value: "/1"
+    doc: "COURT USE ONLY --- signature of judicial officer; LEAVE BLANK"
+  signed_by_clerk:
+    map: "APP-016_FW-016[0].Page2[0].Sigs[0].sigDef[1]"
+    on_value: "/2"
+    doc: "COURT USE ONLY --- signature of clerk, deputy; LEAVE BLANK"
+
+agent_guide: |
+  APP-016/FW-016 is the order a Court of Appeal or the Supreme Court
+  makes on a Request to Waive Court Fees (form FW-001) filed for an
+  appeal, a petition for a writ or a petition for review (Gov. Code,
+  § 68634.5, printed in the footer). It is the reviewing court's
+  counterpart of the superior court's FW-003. The Judicial Council's
+  information sheet APP-015/FW-015-INFO explains where and when the
+  FW-001 itself is filed; read it, this guide states no deadline.
+
+  The applicant submits this form with the FW-001, filled only as far
+  as identifying the request, and the court completes the rest. Both
+  pages go in.
+
+  FILL: item 1 (applicant_* bind from the usual filer_* front matter);
+  item 2 `lawyer` only when the applicant has one; item 3
+  `request_filed_date` when known; `court_info` with the REVIEWING
+  court's name and street address; `appellate_case_number` and
+  `appellate_case_number_p2` once the reviewing court has assigned a
+  number; `case_name_p2` (auto: the short title).
+
+  `lawyer` is drawn on the form's three ruled lines, about sixty
+  characters each; a longer value shrinks and leaves the rules.
+
+  NO AUTO BINDING for `court_info` or the case number: the matter's
+  court_* and case_number keys describe the superior court, and this
+  form asks for the reviewing court and its number. Supply them.
+
+  ALWAYS LEFT BLANK: everything in item 4 (order_granted,
+  order_other_fees_box, order_other_fees, order_denied and its three
+  reasons with their text, order_hearing and the hearing_* fields,
+  hearing_bring_proof), order_date, signed_by_judicial_officer and
+  signed_by_clerk. They exist in this descriptor only so every widget
+  is accounted for; never supply them. The form carries no signature
+  of the applicant and no e-sign areas.
+
+  Example (self-represented appellant, number already assigned):
+
+    forms:
+      fw016:
+        court_info: |
+          Court of Appeal, First Appellate District
+          100 Sample Street
+          Exampleville, CA 90000
+        appellate_case_number: "A000000"
+        appellate_case_number_p2: "A000000"
+        request_filed_date: "January 2, 2026"
