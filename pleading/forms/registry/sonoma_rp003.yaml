@@ -1,0 +1,178 @@
+# RP-003 — Transcript Request Form (Superior Court of California,
+# County of Sonoma; local form)
+#
+# One page. The request a party sends to the court reporter who took
+# down a hearing, asking for a transcript of it: the case, the
+# department, the reporter, the date or dates wanted, who is asking,
+# what kind of proceeding it was and when the transcript is needed. It
+# is e-mailed to the reporter, not filed; the reporter answers with a
+# cost and time estimate. A proceeding that is confidential needs a
+# judicial officer's approval on the court's separate local form RP-002.
+#
+# The first county-local form in the registry: domain `ca/sonoma`, and
+# the id carries the county because local form numbers are not unique
+# across courts.
+#
+# A Word-exported AcroForm blank with ten text widgets and no
+# checkboxes. The form prints no signature line, so the descriptor
+# declares no e-sign party.
+#
+# Rects are hand-authored in three places. The two halves of the case
+# name take the rule plus the clear space above it, so a long party
+# name wraps to two lines instead of spilling into the printed "VS.".
+# REQUESTED BY is one widget over two printed captions, "(Name)" and
+# "(Title)"; it is split into two fields, each over its caption, and
+# only the first names the widget.
+
+form: sonoma_rp003
+title: Transcript Request Form (Sonoma County local form RP-003)
+domain: ca/sonoma
+revision: "2024-11"           # footer: "Adopted for Mandatory Use / Eff. 11/14/24 / RP-003"
+source_url: https://sonoma.courts.ca.gov/system/files/general/request-transcript-rp-003_0.pdf
+blank: sonoma_rp003.pdf
+technology: overlay
+
+fields:
+  # -- Case ----------------------------------------------------------------
+  case_name_first:
+    map: "CASE NAME"
+    page: 1
+    rect: [153.3, 437, 321.5, 457]   # the rule and the clear space above it
+    fit: shrink_wrap
+    align: center
+    valign: bottom
+    auto: petitioner
+    doc: "CASE NAME, before the printed VS.: the first-named party"
+  case_name_second:
+    map: "VS"
+    page: 1
+    rect: [342.9, 437, 528.9, 457]   # the rule and the clear space above it
+    fit: shrink_wrap
+    align: center
+    valign: bottom
+    auto: respondent
+    doc: "CASE NAME, after the printed VS.: the second-named party"
+  case_number:
+    map: "CASE NO"
+    page: 1
+    auto: case_number
+    doc: "CASE NO."
+  department:
+    map: "DEPARTMENT NO"
+    page: 1
+    doc: >-
+      DEPARTMENT NO.: the department where the proceeding was heard, as
+      the minutes or docket show it. A short box, about four characters.
+      No auto binding: caption front matter names the department of an
+      upcoming hearing, which need not be the one that was reported.
+    default: ""
+    example: "12"
+  reporter_name:
+    map: "REPORTERS NAME"
+    page: 1
+    doc: >-
+      REPORTER'S NAME: the court reporter who took down the proceeding,
+      from the minutes or docket. One form per reporter.
+    default: ""
+    example: "Robin Sample, CSR"
+
+  # -- What is asked for ---------------------------------------------------
+  dates_requested:
+    map: "DATES REQUESTED"
+    page: 1
+    doc: >-
+      DATE(S) REQUESTED: the hearing date or dates, on one line; only
+      dates this reporter reported.
+    default: ""
+    example: "January 2, 2026; January 9, 2026"
+  requester_name:
+    map: "REQUESTED BY"
+    page: 1
+    rect: [78, 308.3, 335, 321.3]   # the left part of the rule, over "(Name)"
+    auto: filer_name_bare
+    doc: "REQUESTED BY, (Name): the person asking for the transcript"
+  requester_title:
+    page: 1                         # no map: the widget belongs to requester_name
+    rect: [345, 308.3, 534, 321.3]  # the right part of the rule, over "(Title)"
+    auto: attorney_for
+    doc: >-
+      REQUESTED BY, (Title): the requester's role in the case (for a
+      self-represented party, the party designation; for counsel, the
+      party represented)
+  proceedings:
+    map: " PX Motion PleaSentencing Trial Testimony etc"
+    page: 1
+    doc: >-
+      SPECIFIC NATURE OF PROCEEDINGS REQUESTED: what was heard (motion,
+      trial testimony, and so on), and which portion if less than the
+      whole. One line.
+    default: ""
+    example: "Hearing on motion to compel, entire proceeding"
+  needed_by:
+    map: "DATE TRANSCRIPT NEEDED BY"
+    page: 1
+    doc: "DATE TRANSCRIPT NEEDED BY. A short box: a date and nothing else."
+    default: ""
+    example: "02/02/2026"
+
+  # -- Date ----------------------------------------------------------------
+  dated:
+    map: "Dated"
+    page: 1
+    doc: "DATED: the date the request is sent; left for the human"
+    default: ""
+    example: "01/15/2026"
+
+agent_guide: |
+  RP-003 is the Sonoma County Superior Court's local Transcript Request
+  Form (adopted for mandatory use, effective November 14, 2024). It is
+  a request to a court reporter, not a filing: the court's instructions
+  printed on the form say to e-mail the completed form to the reporter,
+  or reach the reporter by telephone or through the Court Reporters
+  Board, and that the reporter will answer with a cost and time
+  estimate and directions for payment, which is required on or before
+  delivery. Reporter names and contact details are on the court's
+  website; which reporter took down a hearing is in the minutes or the
+  docket.
+
+  USE IT FOR a hearing that a court reporter reported. It is not the
+  form for a confidential proceeding (the form itself sends those to
+  local form RP-002, which a judicial officer approves), and not for a
+  hearing that was electronically recorded with no reporter present;
+  the court's website describes that process separately.
+
+  It is also not a designation of the record on appeal. An appellant
+  designates a reporter's transcript on the Judicial Council form for
+  that purpose (app003 here); this form only orders a transcript from
+  the reporter.
+
+  ONE FORM PER REPORTER. If different reporters took down different
+  days, fill one form for each, with only that reporter's dates.
+
+  FILL: `department`, `reporter_name`, `dates_requested`, `proceedings`
+  and `needed_by`. The form's first instruction is that it be
+  completely filled out, so leave none of them empty in a request that
+  is going out. `case_name_first`, `case_name_second`, `case_number`,
+  `requester_name` and `requester_title` bind from the usual caption
+  front matter (petitioner, respondent, case_number, the filer's name
+  and role); override any of them in the forms block when the caption
+  wording is not what the reporter should read.
+
+  Every answer is one line, except the two halves of the case name,
+  which wrap to a second line above the rule when a party name is
+  long. `department` holds about four characters and `needed_by` a
+  date and nothing more. A longer value shrinks to fit and, past 8 pt,
+  is reported as not fitting.
+
+  LEFT FOR THE HUMAN: `dated`. The form has no signature line and the
+  descriptor declares no e-sign areas.
+
+  Example:
+
+    forms:
+      sonoma_rp003:
+        department: "12"
+        reporter_name: "Robin Sample, CSR"
+        dates_requested: "January 2, 2026; January 9, 2026"
+        proceedings: "Hearing on motion to compel, entire proceeding"
+        needed_by: "02/02/2026"

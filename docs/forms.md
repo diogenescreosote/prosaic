@@ -461,7 +461,10 @@ extension of time to file brief), `app008` (certificate of interested
 entities or persons), `app009` and `app009e` (proof of service and proof
 of electronic service, Court of Appeal), `app014` (appellant's proposed
 settled statement), `fw016` (APP-016/FW-016, order on court fee waiver,
-Court of Appeal or Supreme Court; the request itself is `fw001`). Federal: `f1023ez` (IRS Form 1023-EZ, domain `us/irs`; filed
+Court of Appeal or Supreme Court; the request itself is `fw001`).
+County-local (domain `ca/<county>`, id prefixed with the county):
+`sonoma_rp003` (Sonoma County RP-003, transcript request to a court
+reporter; domain `ca/sonoma`). Federal: `f1023ez` (IRS Form 1023-EZ, domain `us/irs`; filed
 only on Pay.gov, so a fill is a reference copy plus the answer sheet
 above; the blank is the June 2014 PDF, the descriptor follows the
 January 2025 instructions).
