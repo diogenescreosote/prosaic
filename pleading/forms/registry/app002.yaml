@@ -1,0 +1,341 @@
+# APP-002 — Notice of Appeal/Cross-Appeal (Unlimited Civil Case)
+# (Judicial Council of California)
+#
+# One page, filed in the SUPERIOR court: the standard attorney/party
+# and court caption, a NOTICE OF APPEAL / CROSS-APPEAL title choice,
+# item 1 (who appeals, entry date(s), the kind of judgment or order),
+# item 2 (cross-appeals only), item 3 (judgment attached), and one
+# signature block. LiveCycle (XFA) form; every widget below was
+# matched to the printed form by position on a rasterized fill, not by
+# its name. Two leaf names repeat under different parents
+# (li1a.AppellantName / li1d.AppellantName), and the two title boxes
+# share the name Notice_of with different on-states (/1, /2) --- the
+# maps carry the full qualified names.
+
+form: app002
+title: Notice of Appeal/Cross-Appeal (Unlimited Civil Case)
+domain: ca/appellate
+revision: "2024-01"           # footer: "APP-002 [Rev. January 1, 2024]"
+source_url: https://courts.ca.gov/documents/app002.pdf
+blank: app002.pdf
+technology: overlay
+
+# One signer: the appealing party or that party's attorney.
+esign_parties: [filer]
+
+fields:
+  # -- Caption: granular attorney/party block --------------------------------
+  atty_name:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Name[0]"
+    page: 1
+    doc: "NAME (attorney, or the party without attorney)"
+    auto: filer_name_bare
+  atty_bar_no:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyBarNo[0]"
+    page: 1
+    doc: "STATE BAR NUMBER (a self-represented filer has none; drawn only when filer_bar_number is set)"
+    auto: filer_bar_number
+  atty_firm:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyFirm[0]"
+    page: 1
+    doc: "FIRM NAME"
+    auto: filer_firm
+  atty_street:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Street[0]"
+    page: 1
+    doc: "STREET ADDRESS"
+    auto: filer_street
+  atty_city:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].City[0]"
+    page: 1
+    doc: "CITY"
+    auto: filer_city
+  atty_state:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].State[0]"
+    page: 1
+    doc: "STATE"
+    auto: filer_state
+    example: "CA"
+  atty_zip:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Zip[0]"
+    page: 1
+    doc: "ZIP CODE"
+    auto: filer_zip
+  phone:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Phone[0]"
+    page: 1
+    doc: "TELEPHONE NO."
+    auto: phone
+  fax:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Fax[0]"
+    page: 1
+    doc: "FAX NO."
+    auto: fax
+  email:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Email[0]"
+    page: 1
+    doc: "EMAIL ADDRESS"
+    auto: email
+  attorney_for:
+    map: "APP-002[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyFor[0]"
+    page: 1
+    doc: "ATTORNEY FOR (name) --- or the filer's own role if self-represented"
+    auto: attorney_for
+
+  # -- Caption: superior court + parties + case number -------------------------
+  court_county:
+    map: "APP-002[0].Page1[0].P1Caption[0].CourtInfo[0].CrtCounty[0]"
+    page: 1
+    doc: "County name after 'SUPERIOR COURT OF CALIFORNIA, COUNTY OF'"
+    auto: court_county
+  court_street_address:
+    map: "APP-002[0].Page1[0].P1Caption[0].CourtInfo[0].CrtStreet[0]"
+    page: 1
+    doc: "Superior court STREET ADDRESS"
+    auto: court_street_address
+  court_mailing_address:
+    map: "APP-002[0].Page1[0].P1Caption[0].CourtInfo[0].CrtMailingAdd[0]"
+    page: 1
+    doc: "Superior court MAILING ADDRESS"
+    auto: court_mailing_address
+  court_city_zip:
+    map: "APP-002[0].Page1[0].P1Caption[0].CourtInfo[0].CrtCityZip[0]"
+    page: 1
+    doc: "Superior court CITY AND ZIP CODE"
+    auto: court_city_zip
+  court_branch:
+    map: "APP-002[0].Page1[0].P1Caption[0].CourtInfo[0].CrtBranch[0]"
+    page: 1
+    doc: "Superior court BRANCH NAME"
+    auto: court_branch
+  petitioner:
+    map: "APP-002[0].Page1[0].P1Caption[0].TitlePartyName[0].Party1[0]"
+    page: 1
+    doc: "PLAINTIFF/PETITIONER caption name (the superior court caption, unchanged by who appeals)"
+    auto: petitioner
+    fit: shrink
+  respondent:
+    map: "APP-002[0].Page1[0].P1Caption[0].TitlePartyName[0].Party2[0]"
+    page: 1
+    doc: "DEFENDANT/RESPONDENT caption name (the superior court caption, unchanged by who appeals)"
+    auto: respondent
+    fit: shrink
+  case_number:
+    map: "APP-002[0].Page1[0].P1Caption[0].CaptionSub[0].CaseNumber[0].CaseNumber[0]"
+    page: 1
+    doc: "CASE NUMBER --- the SUPERIOR court case number"
+    auto: case_number
+
+  # -- Item 1: the notice --------------------------------------------------------
+  app002_appellant_name:
+    map: "APP-002[0].Page1[0].List1[0].li1a[0].AppellantName[0]"
+    page: 1
+    doc: "Item 1.a: '(Name): ___ appeals from a judgment or order in this case' --- the appealing party's name"
+    default: ""
+  app002_entered_dates:
+    map: "APP-002[0].Page1[0].List1[0].li1b[0].Entered[0]"
+    page: 1
+    doc: >-
+      Item 1.b: 'The judgment or order was entered on (list the date or
+      dates the judgment and each order being appealed were entered)'
+      --- one line under the prompt; list every date
+    default: ""
+    align: left
+  app002_other_description:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi9[0].AppealFromOther1[0]"
+    page: 1
+    doc: >-
+      Item 1.c, last box: 'Other (describe and specify the code section
+      or other authority that authorizes this appeal)' --- the two
+      lines under the prompt; pair with appeal_from_other
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  app002_sanctioned_attorney_name:
+    map: "APP-002[0].Page1[0].List1[0].li1d[0].AppellantName[0]"
+    page: 1
+    doc: >-
+      Item 1.d: 'The attorney (name): ___ appeals' --- the sanctioned
+      attorney who joins the appeal; pair with attorney_sanctions_appeal
+    default: ""
+    example: "John Smith"
+
+  # -- Item 2: cross-appeals only ---------------------------------------------------
+  app002_original_appeal_filed_date:
+    map: "APP-002[0].Page1[0].List2[0].li2a[0].OriginalAppeal[0]"
+    page: 1
+    doc: "Item 2.a (cross-appeals only): Date notice of appeal was filed in original appeal"
+    default: ""
+  app002_clerk_mailed_notice_date:
+    map: "APP-002[0].Page1[0].List2[0].li2b[0].NoticeMailed[0]"
+    page: 1
+    doc: "Item 2.b (cross-appeals only): Date superior court clerk mailed notice of original appeal"
+    default: ""
+  app002_appellate_case_number:
+    map: "APP-002[0].Page1[0].List2[0].li2c[0].AppellateCaseNumber[0]"
+    page: 1
+    doc: "Item 2.c (cross-appeals only): Court of Appeal case number (if known)"
+    default: ""
+
+  # -- Signature block ----------------------------------------------------------------
+  sig_date:
+    map: "APP-002[0].Page1[0].sigDate[0]"
+    page: 1
+    doc: "Date beside the signature --- LEAVE BLANK for signing time"
+    default: ""
+    esign: {type: date, party: filer}
+  print_name:
+    map: "APP-002[0].Page1[0].SigName[0]"
+    page: 1
+    doc: "(TYPE OR PRINT NAME) --- the party or attorney who signs"
+    auto: filer_name_bare
+  signature:
+    page: 1
+    # No widget exists for the signature stroke; hand-authored rect on
+    # the rule above (SIGNATURE OF PARTY OR ATTORNEY), right of the
+    # printed arrow, verified with `sc form preview app002`.
+    rect: [346, 85, 576, 109]
+    doc: "SIGNATURE OF PARTY OR ATTORNEY --- reserved; never machine-filled"
+    default: ""
+    esign: {type: signature, party: filer}
+
+checkboxes:
+  # Title: the two boxes share the field name Notice_of; [0] turns on
+  # with /1, [1] with /2.
+  notice_of_appeal:
+    map: "APP-002[0].Page1[0].P1Caption[0].FormTitle[0].Notice_of[0]"
+    on_value: "/1"
+    doc: "Title: NOTICE OF APPEAL"
+  cross_appeal:
+    map: "APP-002[0].Page1[0].P1Caption[0].FormTitle[0].Notice_of[1]"
+    on_value: "/2"
+    doc: "Title: CROSS-APPEAL (then complete item 2)"
+  # Item 1.c: 'The appeal is from the following order or judgment
+  # (check all that apply)'.
+  judgment_after_jury_trial:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi1[0].JuryTrial[0]"
+    on_value: "/1"
+    doc: "Item 1.c: Judgment after jury trial"
+  judgment_after_court_trial:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi2[0].CourtTrial[0]"
+    on_value: "/1"
+    doc: "Item 1.c: Judgment after court trial"
+  default_judgment:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi3[0].DefaultJudgment[0]"
+    on_value: "/1"
+    doc: "Item 1.c: Default judgment"
+  judgment_after_summary_judgment:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi4[0].SummaryJudgment[0]"
+    on_value: "/1"
+    doc: "Item 1.c: Judgment after an order granting a summary judgment motion"
+  judgment_of_dismissal_ccp:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi5[0].DismissalUnderCCP[0]"
+    on_value: "/1"
+    doc: "Item 1.c: Judgment of dismissal under Code of Civil Procedure, §§ 581d, 583.250, 583.360, or 583.430"
+  judgment_of_dismissal_demurrer:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi6[0].Demurrer[0]"
+    on_value: "/1"
+    doc: "Item 1.c: Judgment of dismissal after an order sustaining a demurrer"
+  order_after_judgment:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi7[0].OrderAfterJudgment[0]"
+    on_value: "/1"
+    doc: "Item 1.c: An order after judgment under Code of Civil Procedure, § 904.1(a)(2)"
+  order_or_judgment_904_1_a_3_13:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi8[0].AppealableOrders[0]"
+    on_value: "/1"
+    doc: "Item 1.c: An order or judgment under Code of Civil Procedure, § 904.1(a)(3)-(13)"
+  appeal_from_other:
+    map: "APP-002[0].Page1[0].List1[0].li1c[0].SublistC[0].SubLi9[0].AppealFromOther[0]"
+    on_value: "/1"
+    doc: "Item 1.c: Other (describe in app002_other_description, with the authorizing code section or other authority)"
+  attorney_sanctions_appeal:
+    map: "APP-002[0].Page1[0].List1[0].li1d[0].AttorneyJoins[0]"
+    on_value: "/1"
+    doc: >-
+      Item 1.d: 'The judgment or order being appealed directs payment
+      of sanctions by an attorney for a party. The attorney (name)
+      appeals.' (pair with app002_sanctioned_attorney_name)
+  judgment_attached:
+    map: "APP-002[0].Page1[0].List3[0].li3[0].OrderAttach[0]"
+    on_value: "/1"
+    doc: "Item 3: The judgment or order being appealed is attached (optional)"
+
+# The title is one or the other, never both.
+checkbox_groups:
+  - boxes: [notice_of_appeal, cross_appeal]
+    require: at_most_one
+
+# Static gray under-rectangle at the page foot where the privacy
+# banner's widget sat --- page content the flatten cannot remove;
+# painted over (same LiveCycle-era quirk as MC-040).
+whiteouts:
+  - page: 1
+    rect: [35, 8, 249, 37]
+
+agent_guide: |
+  APP-002 is the notice of appeal (or of cross-appeal) from a judgment
+  or appealable order in an UNLIMITED CIVIL case, which includes
+  family law (Cal. Rules of Court, rule 8.100, printed in the form's
+  footer). The form's own notice box says:
+
+    - read form APP-001-INFO (Information on Appeal Procedures for
+      Unlimited Civil Cases) first; that sheet, not this descriptor,
+      is where the filing deadline and the next steps are explained.
+      This form prints NO deadline; never state one from memory.
+    - it is FILED IN THE SUPERIOR COURT, not the Court of Appeal;
+    - a copy must be served on the other party or parties, with a
+      proof of service (the form suggests APP-009 or APP-009E); once
+      completed and served, the original is filed with that proof.
+
+  The caption is the SUPERIOR court caption and resolves from standard
+  front matter (granular attorney-block autos, court_*, petitioner,
+  respondent, case_number). petitioner/respondent keep their trial
+  court positions whoever appeals; the appealing party is named in
+  item 1.a. print_name defaults to the filer's name. The substance
+  goes in the forms block:
+
+      forms:
+        app002:
+          notice_of_appeal: true
+          app002_appellant_name: "Jane Roe"
+          app002_entered_dates: "November 10, 2026"
+          order_after_judgment: true
+
+  Title: check exactly one of notice_of_appeal / cross_appeal (the
+  engine refuses both).
+
+  Item 1.a (app002_appellant_name): the name of the party appealing.
+  Item 1.b (app002_entered_dates): the date EACH judgment or order
+  being appealed was entered, all on the one line; several orders
+  mean several dates. Take each date from the face of the judgment or
+  order (or the notice of entry), never from memory.
+  Item 1.c: check every box that applies (the form says "check all
+  that apply"). Which box fits is a legal characterization of the
+  ruling appealed; a human decides it. The printed choices:
+    judgment_after_jury_trial, judgment_after_court_trial,
+    default_judgment, judgment_after_summary_judgment,
+    judgment_of_dismissal_ccp (CCP §§ 581d, 583.250, 583.360,
+    583.430), judgment_of_dismissal_demurrer,
+    order_after_judgment (CCP § 904.1(a)(2)),
+    order_or_judgment_904_1_a_3_13 (CCP § 904.1(a)(3)-(13)),
+    appeal_from_other --- with app002_other_description, which must
+    both describe the ruling and name the code section or other
+    authority that makes it appealable (two lines; it shrinks and
+    wraps).
+  Item 1.d (attorney_sanctions_appeal + app002_sanctioned_attorney_name):
+  only when the ruling orders an attorney to pay sanctions and that
+  attorney also appeals. Blank otherwise, and always blank for a
+  self-represented appellant with no sanctioned attorney.
+
+  Item 2 is FOR CROSS-APPEALS ONLY: the date the original notice of
+  appeal was filed, the date the superior court clerk mailed notice
+  of it, and the Court of Appeal case number if known. Leave all
+  three blank on an ordinary notice of appeal (there is no Court of
+  Appeal number yet).
+
+  Item 3 (judgment_attached): optional; check it only when a copy of
+  the judgment or order really is attached behind the form.
+
+  ALWAYS left blank: sig_date and the signature (the party or
+  attorney signs), and the FOR COURT USE ONLY box.

@@ -454,7 +454,13 @@ Current registry: `mc030` (declaration), `mc025` (attachment),
 `filed_pages`), `ra020` (order regarding remote appearance),
 `fw020` (request for court reporter by party with fee waiver),
 `mc040` (notice of change of address — the `technology: overlay`
-pilot). Federal: `f1023ez` (IRS Form 1023-EZ, domain `us/irs`; filed
+pilot). Appellate (domain `ca/appellate`): `app002` (notice of appeal,
+unlimited civil), `app003` (appellant's notice designating record),
+`app004` (civil case information statement), `app006` (application for
+extension of time to file brief), `app008` (certificate of interested
+entities or persons), `app009` and `app009e` (proof of service and proof
+of electronic service, Court of Appeal), `app014` (appellant's proposed
+settled statement). Federal: `f1023ez` (IRS Form 1023-EZ, domain `us/irs`; filed
 only on Pay.gov, so a fill is a reference copy plus the answer sheet
 above; the blank is the June 2014 PDF, the descriptor follows the
 January 2025 instructions).

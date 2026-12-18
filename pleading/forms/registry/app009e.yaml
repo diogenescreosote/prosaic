@@ -1,0 +1,225 @@
+# APP-009E — Proof of Electronic Service (Court of Appeal) (Judicial
+# Council of California)
+#
+# One page: the three-line caption (case name, Court of Appeal case
+# number, superior court case number), the declarant's residence or
+# business address and electronic service address (item 2), the
+# documents served by exact title (item 3), the person served with
+# their electronic service address and the date (item 4), and the
+# declaration under penalty of perjury.
+#
+# NOTE THE DECLARATION: item 1 is only "At the time of service I was
+# at least 18 years of age" --- unlike APP-009 (mail / personal
+# service) there is NO not-a-party recital, so the form does not bar a
+# party who served electronically from completing it. The declarant
+# fields are still blank by default: whoever actually served signs.
+#
+# LiveCycle (XFA) form. Leaf names repeat (`Text2[0]` is both the
+# item-2b electronic service address and the printed name under the
+# declaration; `CheckBx2[0]` is both the item-2a "business" box and
+# the item-4 attachment box), so every map: is the full dotted path;
+# each was matched to the printed form by position, with a fill of
+# every field's own name.
+
+form: app009e
+title: Proof of Electronic Service (Court of Appeal)
+domain: ca/appellate
+revision: "2017-01"           # footer: "APP-009E [New January 1, 2017]"
+source_url: https://courts.ca.gov/documents/app009e.pdf
+blank: app009e.pdf
+technology: overlay
+
+# One signer: the person who served electronically (may be the party).
+esign_parties: [declarant]
+
+fields:
+  # -- Caption ---------------------------------------------------------------
+  case_name:
+    map: "APP_009E[0].Page1[0].P1Caption[0].TitlePartyName[0].CaseName[0]"
+    page: 1
+    doc: "Case Name (short title, e.g. 'Smith v. Roe')"
+    auto: short_title
+  appellate_case_number:
+    map: "APP_009E[0].Page1[0].P1Caption[0].TitlePartyName[0].AppCaseNumber[0]"
+    page: 1
+    doc: >-
+      Court of Appeal Case Number --- empty until the Court of Appeal
+      has assigned one; no caption binding, supply it in the forms block
+    default: ""
+  case_number:
+    map: "APP_009E[0].Page1[0].P1Caption[0].TitlePartyName[0].CaseNumber[0]"
+    page: 1
+    doc: "Superior Court Case Number"
+    auto: case_number
+
+  # -- Item 2: the declarant ----------------------------------------------------
+  declarant_address:
+    map: "APP_009E[0].Page1[0].List2[0].LI1[0].FillText21[0]"
+    page: 1
+    doc: >-
+      Item 2a: 'My [residence / business] address is (specify)' --- the
+      declarant's address, on the line under the prompt; pair with
+      declarant_address_residence or declarant_address_business. Empty
+      by default; when no value is supplied the declarant types it at
+      signing.
+    default: ""
+    align: left
+    esign: {type: text, party: declarant, unless: declarant_address}
+  declarant_eservice_address:
+    map: "APP_009E[0].Page1[0].List2[0].LI2[0].Text2[0]"
+    page: 1
+    doc: >-
+      Item 2b: 'My electronic service address is (specify)' --- the
+      address the DECLARANT served from. Empty by default (the
+      declarant need not be the filer); supply it in the forms block.
+    default: ""
+
+  # -- Item 3: the documents served ---------------------------------------------
+  documents_served:
+    map: "APP_009E[0].Page1[0].List3[0].LI1[0].FillText1[0]"
+    page: 1
+    doc: "Item 3: 'I electronically served the following documents (exact titles)' (three lines)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Item 4: the person served --------------------------------------------------
+  served_name:
+    map: "APP_009E[0].Page1[0].List4[0].LI1[0].Text1[0]"
+    page: 1
+    doc: "Item 4a: Name of person served"
+    default: ""
+    size_group: served
+  served_on_behalf_of:
+    map: "APP_009E[0].Page1[0].List4[0].LI1[0].FillText[0]"
+    page: 1
+    doc: >-
+      Item 4a: 'On behalf of (name or names of parties represented, if
+      person served is an attorney)' --- the block under the prompt
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    size_group: served
+  served_eservice_address:
+    map: "APP_009E[0].Page1[0].List4[0].LI2[0].FillText30[0]"
+    page: 1
+    doc: "Item 4b: Electronic service address of person served"
+    default: ""
+    size_group: served
+  service_date:
+    map: "APP_009E[0].Page1[0].List4[0].LI3[0].FillText26[0]"
+    page: 1
+    doc: "Item 4c: 'On (date)' --- the date of electronic service"
+    default: ""
+
+  # -- Declaration ------------------------------------------------------------------
+  sig_date:
+    map: "APP_009E[0].Page1[0].SigDate[0]"
+    page: 1
+    doc: "Date beside the declaration --- LEAVE BLANK for signing time"
+    default: ""
+    esign: {type: date, party: declarant}
+  print_name:
+    map: "APP_009E[0].Page1[0].Text2[0]"
+    page: 1
+    doc: >-
+      (TYPE OR PRINT NAME OF PERSON COMPLETING THIS FORM) --- the
+      declarant who served. Empty by default; when no value is supplied
+      the declarant types it at signing.
+    default: ""
+    esign: {type: name, party: declarant, unless: print_name}
+  signature:
+    page: 1
+    # No widget exists for the signature stroke; hand-authored rect on
+    # the rule above (SIGNATURE OF PERSON COMPLETING THIS FORM), right
+    # of the printed arrowhead, verified with `sc form preview app009e`.
+    rect: [350, 197, 575, 222]
+    doc: "SIGNATURE OF PERSON COMPLETING THIS FORM --- reserved for the declarant; never machine-filled"
+    default: ""
+    esign: {type: signature, party: declarant}
+
+checkboxes:
+  declarant_address_residence:
+    map: "APP_009E[0].Page1[0].List2[0].LI1[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 2a: the address given is the declarant's 'residence'"
+  declarant_address_business:
+    map: "APP_009E[0].Page1[0].List2[0].LI1[0].CheckBx2[0]"
+    on_value: "/1"
+    doc: "Item 2a: the address given is the declarant's 'business'"
+  served_in_attachment:
+    map: "APP_009E[0].Page1[0].List4[0].LI3[0].CheckBx2[0]"
+    on_value: "/1"
+    doc: "Item 4: the documents were served on the persons and in the manner described in an attachment headed 'APP-009E, Item 4'"
+
+checkbox_groups:
+  - boxes: [declarant_address_residence, declarant_address_business]
+    require: at_most_one
+
+# Static gray under-rectangle at the page foot where the privacy
+# banner's widget sat --- page content the flatten cannot remove;
+# painted over (same LiveCycle-era quirk as MC-040).
+whiteouts:
+  - page: 1
+    rect: [35, 9, 248, 34]
+
+agent_guide: |
+  APP-009E proves that a document was served ELECTRONICALLY in a
+  proceeding in the Court of Appeal. The form's own notice says to
+  read the Information Sheet for Proof of Service (Court of Appeal)
+  (form APP-009-INFO) before completing it. Service by mail or by
+  personal delivery is proved on form APP-009 (`app009`) instead. It
+  is an optional form (footer: "Form Approved for Optional Use"), one
+  page.
+
+  WHO SIGNS. Item 1 is printed: "At the time of service I was at least
+  18 years of age." There is no not-a-party recital (APP-009 has one),
+  so the form itself does not stop a self-represented party who
+  transmitted the document from completing and signing it. The
+  declarant is whoever actually served; nothing about the declarant is
+  taken from the caption.
+
+  Caption: case_name binds the short title (short_title, else
+  "<petitioner> v. <respondent>"), case_number binds the superior
+  court number. The Court of Appeal number has no caption binding and
+  is empty until the court assigns one. The substance goes in the
+  forms block:
+
+      forms:
+        app009e:
+          appellate_case_number: "A000000"
+          declarant_address_residence: true
+          declarant_address: "100 Main Street, Example City, CA 90000"
+          declarant_eservice_address: "jane.roe@example.com"
+          documents_served: "Appellant's Opening Brief"
+          served_name: "John Smith, Esq."
+          served_on_behalf_of: "Respondent Mary Major"
+          served_eservice_address: "john.smith@example.com"
+          service_date: "March 2, 2026"
+          print_name: "Jane Roe"
+
+  Item 2a: check ONE of declarant_address_residence or
+  declarant_address_business and give that address. Item 2b is the
+  electronic service address the declarant served from. Item 3 wants
+  EXACT document titles (three lines; it shrinks, then wraps). Item 4
+  holds one person served: name, the parties represented when that
+  person is an attorney, their electronic service address, and the
+  date of service. More than one person served, or anything else that
+  does not fit: check served_in_attachment and attach a page headed
+  "APP-009E, Item 4".
+
+  E-signing: the single party is `declarant`. sig_date and the
+  signature are always reserved. declarant_address and print_name are
+  reserved for the declarant to type ONLY when no value was supplied
+  for them in the forms block; supply them when known and the signing
+  request asks for the date and signature alone.
+  The engine reads that from the source's forms block: a value passed
+  only through `sc form fill --data` is drawn but does not drop its
+  typed area from the e-sign sidecar, so a form headed for e-signature
+  takes these two values in the forms block.
+
+  ALWAYS left blank: sig_date and the signature (the declarant dates
+  and signs). Blank by default: every item-2, item-3 and item-4 field
+  and box, the printed name, and the Court of Appeal case number.

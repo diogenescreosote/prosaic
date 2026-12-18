@@ -1,0 +1,785 @@
+# APP-014 — Appellant's Proposed Settled Statement (Unlimited Civil
+# Case) (Judicial Council of California)
+#
+# Five pages, all filed: page 1 is the caption, item 1 (preliminary
+# information) and item 2 (reasons for the appeal); pages 2-3 are item
+# 3a, one party's testimony per page; page 4 is items 3b-3d
+# (objections, exhibits admitted, exhibits excluded); page 5 is items
+# 4-8 and the signature. The form is filed in the SUPERIOR court (the
+# notice box on page 1 says so), so the caption is the trial court's;
+# the Court of Appeal number is a separate box on every page.
+#
+# Verified against the blank by position (fill-render-inspect), not by
+# widget name. Things the names do not tell you:
+#   1. Every narrative box is a widget called FillText[0] or
+#      TextField3[0]; ten of them, distinguished only by their parent
+#      path. Each has its own "Attachment N" checkbox beside it, also
+#      named CheckBox[0]/CheckBox1[0]/CheckBox2[0]/Check[0].
+#   2. The Yes/No pairs are NOT in a consistent order. Items 3a, 3a(1)
+#      (a)-(c), 3a(2)(a)-(c), 3a(3), 4 and 5a print "No" first
+#      (widget [0], on-state /1) and "Yes" second ([1], /2). Items 6a
+#      and 7a print "Yes" first ([0], /1) and "No" second ([1], /2).
+#   3. Page 2's third sub-question (c) sits under a node named Item3,
+#      page 3's under lic; page 4's item 3d box is likewise under Item3
+#      while 3b and 3c are under lib and lic.
+#   4. The signature rule on page 5 has no widget (hand rect).
+
+form: app014
+title: Appellant's Proposed Settled Statement (Unlimited Civil Case)
+domain: ca/appellate
+revision: "2021-01"           # footer: "APP-014 [Rev. January 1, 2021]"
+source_url: https://courts.ca.gov/documents/app014.pdf
+blank: app014.pdf
+technology: overlay
+
+# Print/Save/Clear at the foot of page 5 are stripped before the bake
+# so their appearance streams are never inked into the filed copy.
+chrome_fields: ["Print[0]", "Save[0]", "Reset[0]"]
+
+# One signer: the appellant (or the appellant's attorney) signs page 5.
+esign_parties: [filer]
+
+fields:
+  # -- Page 1: attorney or party without attorney ---------------------------
+  atty_name:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].Name[0]"
+    page: 1
+    doc: "ATTORNEY OR PARTY WITHOUT ATTORNEY --- NAME"
+    auto: filer_name_bare
+  atty_bar_no:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].BarNo[0]"
+    page: 1
+    doc: "STATE BAR NUMBER (a self-represented filer has none; drawn only when filer_bar_number is set)"
+    auto: filer_bar_number
+  atty_firm:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].AttyFirm[0]"
+    page: 1
+    doc: "FIRM NAME"
+    auto: filer_firm
+  atty_street:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].Street[0]"
+    page: 1
+    doc: "STREET ADDRESS"
+    auto: filer_street
+  atty_city:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].City[0]"
+    page: 1
+    doc: "CITY"
+    auto: filer_city
+  atty_state:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].State[0]"
+    page: 1
+    doc: "STATE"
+    auto: filer_state
+  atty_zip:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].Zip[0]"
+    page: 1
+    doc: "ZIP CODE"
+    auto: filer_zip
+  phone:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].Phone[0]"
+    page: 1
+    doc: "TELEPHONE NO."
+    auto: phone
+  fax:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].Fax[0]"
+    page: 1
+    doc: "FAX NO."
+    auto: fax
+  email:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].Email[0]"
+    page: 1
+    doc: "E-MAIL ADDRESS"
+    auto: email
+  attorney_for:
+    map: "APP-014[0].Page1[0].p1Caption[0].attyInfo[0].AttyFor[0]"
+    page: 1
+    doc: "ATTORNEY FOR (name) --- or the filer's own role if self-represented"
+    auto: attorney_for
+
+  # -- Page 1: superior court block -----------------------------------------
+  court_county:
+    map: "APP-014[0].Page1[0].p1Caption[0].CourtInfo[0].CrtCounty[0]"
+    page: 1
+    doc: "County name after 'SUPERIOR COURT OF CALIFORNIA, COUNTY OF'"
+    auto: court_county
+  court_street_address:
+    map: "APP-014[0].Page1[0].p1Caption[0].CourtInfo[0].Street[0]"
+    page: 1
+    doc: "Superior court STREET ADDRESS"
+    auto: court_street_address
+  court_mailing_address:
+    map: "APP-014[0].Page1[0].p1Caption[0].CourtInfo[0].MailingAdd[0]"
+    page: 1
+    doc: "Superior court MAILING ADDRESS"
+    auto: court_mailing_address
+  court_city_zip:
+    map: "APP-014[0].Page1[0].p1Caption[0].CourtInfo[0].CityZip[0]"
+    page: 1
+    doc: "Superior court CITY AND ZIP CODE"
+    auto: court_city_zip
+  court_branch:
+    map: "APP-014[0].Page1[0].p1Caption[0].CourtInfo[0].Branch[0]"
+    page: 1
+    doc: "Superior court BRANCH NAME"
+    auto: court_branch
+
+  # -- Page 1: parties and case numbers -------------------------------------
+  petitioner:
+    map: "APP-014[0].Page1[0].p1Caption[0].TitlePartyName[0].Party1[0]"
+    page: 1
+    doc: "PLAINTIFF/PETITIONER (trial court caption, not appellant/respondent)"
+    auto: petitioner
+  respondent:
+    map: "APP-014[0].Page1[0].p1Caption[0].TitlePartyName[0].Party2[0]"
+    page: 1
+    doc: "DEFENDANT/RESPONDENT (trial court caption)"
+    auto: respondent
+  other_party:
+    map: "APP-014[0].Page1[0].p1Caption[0].TitlePartyName[0].Party3[0]"
+    page: 1
+    doc: "OTHER PARENT/PARTY, if the trial court caption has one"
+    auto: other_party
+  case_number:
+    map: "APP-014[0].Page1[0].p1Caption[0].captionSub[0].CaseNumber[0].CaseNumber[0]"
+    page: 1
+    doc: "SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+  appeal_case_number:
+    map: "APP-014[0].Page1[0].p1Caption[0].captionSub[0].APPCaseNumber[0].AppCaseNumber[0]"
+    page: 1
+    doc: >-
+      COURT OF APPEAL CASE NUMBER (if known). No auto binding; supply it
+      once the Court of Appeal has assigned one. It is NOT echoed to
+      pages 2-5 automatically: set appeal_case_number_p2 ... _p5 too.
+    default: ""
+  appeal_filed_date:
+    map: "APP-014[0].Page1[0].p1Caption[0].APPDateFiled[0].APPFiledDate[0]"
+    page: 1
+    doc: "'Re: Appeal filed on (date)' under the form title: the date the notice of appeal was filed (same date as item 1b)"
+    default: ""
+
+  # -- Page 1, Item 1: preliminary information ------------------------------
+  judgment_or_order_date:
+    map: "APP-014[0].Page1[0].List1[0].lia[0].Date[0]"
+    page: 1
+    doc: >-
+      Item 1a '(date)': the date the order was filed or the judgment was
+      entered. Pair with exactly one of appealing_order /
+      appealing_judgment.
+    default: ""
+  notice_of_appeal_date:
+    map: "APP-014[0].Page1[0].List1[0].lib[0].on_date[0]"
+    page: 1
+    doc: "Item 1b 'On (date) ... I filed a notice of appeal'"
+    default: ""
+  settled_statement_date:
+    map: "APP-014[0].Page1[0].List1[0].lic[0].on_date[0]"
+    page: 1
+    doc: >-
+      Item 1c 'On (date) ... (check the one that applies)': the date of
+      the event checked at 1c(1) (the appellant filed the notice
+      designating the record, electing a settled statement) or 1c(2)
+      (the court sent, or the appellant was served with, an order
+      granting the request to use a settled statement).
+    default: ""
+  modify_order_date:
+    map: "APP-014[0].Page1[0].List1[0].lid[0].on_date[0]"
+    page: 1
+    doc: >-
+      Item 1d 'On (date) ... the court ordered me to modify or correct
+      my proposed settled statement'. Only on a corrected statement;
+      pair with ordered_to_modify. Blank on the first one.
+    default: ""
+
+  # -- Page 1, Item 2: reasons for the appeal -------------------------------
+  no_substantial_evidence_explanation:
+    map: "APP-014[0].Page1[0].List2[0].lia[0].FillText[0]"
+    page: 1
+    doc: >-
+      Item 2a: explain why the judgment or order was not supported by
+      substantial evidence. Text that does not fit becomes "See
+      Attachment 2a." plus an MC-025, and the form's own Attachment 2a
+      box is checked. Pair with reason_no_substantial_evidence.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 2a
+    overflow_checkbox: attachment_2a
+  errors_description:
+    map: "APP-014[0].Page1[0].List2[0].lib[0].FillText[0]"
+    page: 1
+    doc: >-
+      Item 2b: describe each error of law or court procedure that
+      affected the outcome. Overflows to Attachment 2b. Pair with
+      reason_errors.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 2b
+    overflow_checkbox: attachment_2b
+
+  # -- Page 2: caption echo -------------------------------------------------
+  petitioner_p2:
+    map: "APP-014[0].Page2[0].pXCaption[0].TitlePartyName[0].Party1[0]"
+    page: 2
+    doc: "Page-2 caption echo of PLAINTIFF/PETITIONER"
+    auto: petitioner
+  respondent_p2:
+    map: "APP-014[0].Page2[0].pXCaption[0].TitlePartyName[0].Party2[0]"
+    page: 2
+    doc: "Page-2 caption echo of DEFENDANT/RESPONDENT"
+    auto: respondent
+  other_party_p2:
+    map: "APP-014[0].Page2[0].pXCaption[0].TitlePartyName[0].Party3[0]"
+    page: 2
+    doc: "Page-2 caption echo of OTHER PARENT/PARTY"
+    auto: other_party
+  case_number_p2:
+    map: "APP-014[0].Page2[0].pXCaption[0].CaseNumber[0].CaseNumber[0]"
+    page: 2
+    doc: "Page-2 caption echo of SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+  appeal_case_number_p2:
+    map: "APP-014[0].Page2[0].pXCaption[0].APPCaseNumber[0].AppCaseNumber[0]"
+    page: 2
+    doc: "Page-2 caption echo of COURT OF APPEAL CASE NUMBER (if known); same value as appeal_case_number"
+    default: ""
+
+  # -- Page 2, Item 3a(1): first party's testimony --------------------------
+  party1_name:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].TextField1[0]"
+    page: 2
+    doc: "Item 3a(1) 'Name of party': the first party who testified"
+    default: ""
+  party1_testified_date:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].DateField1[0]"
+    page: 2
+    doc: "Item 3a(1) 'testified on (date)'"
+    default: ""
+  party1_summary:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].TextField3[0]"
+    page: 2
+    doc: >-
+      Item 3a(1) 'Summary': a complete and accurate summary of what this
+      party said that is relevant to the item 2 reasons. Only what was
+      actually said; no comment or opinion. Overflows to Attachment
+      3a(1).
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 3a(1)
+    overflow_checkbox: attachment_3a1
+
+  # -- Page 3: caption echo -------------------------------------------------
+  petitioner_p3:
+    map: "APP-014[0].Page3[0].pXCaption[0].TitlePartyName[0].Party1[0]"
+    page: 3
+    doc: "Page-3 caption echo of PLAINTIFF/PETITIONER"
+    auto: petitioner
+  respondent_p3:
+    map: "APP-014[0].Page3[0].pXCaption[0].TitlePartyName[0].Party2[0]"
+    page: 3
+    doc: "Page-3 caption echo of DEFENDANT/RESPONDENT"
+    auto: respondent
+  other_party_p3:
+    map: "APP-014[0].Page3[0].pXCaption[0].TitlePartyName[0].Party3[0]"
+    page: 3
+    doc: "Page-3 caption echo of OTHER PARENT/PARTY"
+    auto: other_party
+  case_number_p3:
+    map: "APP-014[0].Page3[0].pXCaption[0].CaseNumber[0].CaseNumber[0]"
+    page: 3
+    doc: "Page-3 caption echo of SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+  appeal_case_number_p3:
+    map: "APP-014[0].Page3[0].pXCaption[0].APPCaseNumber[0].AppCaseNumber[0]"
+    page: 3
+    doc: "Page-3 caption echo of COURT OF APPEAL CASE NUMBER (if known)"
+    default: ""
+
+  # -- Page 3, Item 3a(2): second party's testimony -------------------------
+  party2_name:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].TextField1[0]"
+    page: 3
+    doc: "Item 3a(2) 'Name of party': the second party who testified"
+    default: ""
+  party2_testified_date:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].DateField2[0]"
+    page: 3
+    doc: "Item 3a(2) 'testified on (date)'"
+    default: ""
+  party2_summary:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].TextField3[0]"
+    page: 3
+    doc: >-
+      Item 3a(2) 'Summary': the second party's testimony, same standard
+      as item 3a(1). Overflows to Attachment 3a(2).
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 3a(2)
+    overflow_checkbox: attachment_3a2
+
+  # -- Page 4: caption echo -------------------------------------------------
+  petitioner_p4:
+    map: "APP-014[0].Page4[0].pXCaption[0].TitlePartyName[0].Party1[0]"
+    page: 4
+    doc: "Page-4 caption echo of PLAINTIFF/PETITIONER"
+    auto: petitioner
+  respondent_p4:
+    map: "APP-014[0].Page4[0].pXCaption[0].TitlePartyName[0].Party2[0]"
+    page: 4
+    doc: "Page-4 caption echo of DEFENDANT/RESPONDENT"
+    auto: respondent
+  other_party_p4:
+    map: "APP-014[0].Page4[0].pXCaption[0].TitlePartyName[0].Party3[0]"
+    page: 4
+    doc: "Page-4 caption echo of OTHER PARENT/PARTY"
+    auto: other_party
+  case_number_p4:
+    map: "APP-014[0].Page4[0].pXCaption[0].CaseNumber[0].CaseNumber[0]"
+    page: 4
+    doc: "Page-4 caption echo of SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+  appeal_case_number_p4:
+    map: "APP-014[0].Page4[0].pXCaption[0].APPCaseNumber[0].AppCaseNumber[0]"
+    page: 4
+    doc: "Page-4 caption echo of COURT OF APPEAL CASE NUMBER (if known)"
+    default: ""
+
+  # -- Page 4, Items 3b-3d ---------------------------------------------------
+  objections:
+    map: "APP-014[0].Page4[0].List3[0].lib[0].FillText[0]"
+    page: 4
+    doc: >-
+      Item 3b: objections to a party's testimony relevant to the appeal.
+      Say whose testimony was objected to, the objection, whether the
+      court sustained or overruled it, and any explanation the court
+      gave. Overflows to Attachment 3b.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 3b
+    overflow_checkbox: attachment_3b
+  exhibits_admitted:
+    map: "APP-014[0].Page4[0].List3[0].lic[0].FillText[0]"
+    page: 4
+    doc: >-
+      Item 3c: exhibits relevant to the appeal that the judge ALLOWED as
+      evidence. A complete and accurate summary of the exhibits each
+      party presented, with any objections and the rulings on them; no
+      comment or opinion. Overflows to Attachment 3c.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 3c
+    overflow_checkbox: attachment_3c
+  exhibits_excluded:
+    map: "APP-014[0].Page4[0].List3[0].Item3[0].FillText[0]"
+    page: 4
+    doc: >-
+      Item 3d: exhibits relevant to the appeal that the judge did NOT
+      allow as evidence, with any objections and the rulings on them; no
+      comment or opinion. Overflows to Attachment 3d.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 3d
+    overflow_checkbox: attachment_3d
+
+  # -- Page 5: caption echo -------------------------------------------------
+  petitioner_p5:
+    map: "APP-014[0].Page5[0].pXCaption[0].TitlePartyName[0].Party1[0]"
+    page: 5
+    doc: "Page-5 caption echo of PLAINTIFF/PETITIONER"
+    auto: petitioner
+  respondent_p5:
+    map: "APP-014[0].Page5[0].pXCaption[0].TitlePartyName[0].Party2[0]"
+    page: 5
+    doc: "Page-5 caption echo of DEFENDANT/RESPONDENT"
+    auto: respondent
+  other_party_p5:
+    map: "APP-014[0].Page5[0].pXCaption[0].TitlePartyName[0].Party3[0]"
+    page: 5
+    doc: "Page-5 caption echo of OTHER PARENT/PARTY"
+    auto: other_party
+  case_number_p5:
+    map: "APP-014[0].Page5[0].pXCaption[0].CaseNumber[0].CaseNumber[0]"
+    page: 5
+    doc: "Page-5 caption echo of SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+  appeal_case_number_p5:
+    map: "APP-014[0].Page5[0].pXCaption[0].APPCaseNumber[0].AppCaseNumber[0]"
+    page: 5
+    doc: "Page-5 caption echo of COURT OF APPEAL CASE NUMBER (if known)"
+    default: ""
+
+  # -- Page 5, Items 5-7 -----------------------------------------------------
+  findings:
+    map: "APP-014[0].Page5[0].List5[0].lib[0].FillText[0]"
+    page: 5
+    doc: >-
+      Item 5b: the findings the judge made that are relevant to the
+      reasons for the appeal. Only when findings_yes is checked.
+      Overflows to Attachment 5.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 5
+    overflow_checkbox: attachment_5
+  motion_description:
+    map: "APP-014[0].Page5[0].List6[0].lib[0].FillText[0]"
+    page: 5
+    doc: >-
+      Item 6b: describe the motion. Which party made it, a complete and
+      accurate summary of what was said (testimony and arguments), and
+      whether the court granted or denied it. Only when motions_yes is
+      checked. Overflows to Attachment 6.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 6
+    overflow_checkbox: attachment_6
+  jury_instruction_description:
+    map: "APP-014[0].Page5[0].List7[0].lib[1].FillText[0]"
+    page: 5
+    doc: >-
+      Item 7b: identify the jury instruction and the party that
+      requested it; summarize the arguments or objections and whether
+      the court gave, refused or modified it (and how). Only when
+      jury_instructions_yes is checked; blank in a case tried without a
+      jury. Overflows to Attachment 7.
+    default: ""
+    fit: overflow_attachment
+    align: left
+    valign: top
+    attachment_label: Attachment 7
+    overflow_checkbox: attachment_7
+
+  # -- Page 5: signature block ----------------------------------------------
+  sig_date:
+    map: "APP-014[0].Page5[0].Signature[0].SigDate[0]"
+    page: 5
+    doc: "Date beside the signature --- LEAVE BLANK for signing time"
+    default: ""
+    esign: {type: date, party: filer}
+  print_name:
+    map: "APP-014[0].Page5[0].Signature[0].PrintPetitionerName[0]"
+    page: 5
+    doc: "(TYPE OR PRINT NAME) of the party or attorney who signs"
+    auto: filer_name_bare
+  signature:
+    page: 5
+    # No widget exists for the signature stroke; hand-authored rect
+    # resting on the right-hand rule above (SIGNATURE OF PARTY OR
+    # ATTORNEY), clear of the printed arrow at its left end. Verified
+    # with `sc form preview app014`.
+    rect: [346, 80, 576, 106]
+    doc: "(SIGNATURE OF PARTY OR ATTORNEY) --- never machine-filled"
+    default: ""
+    esign: {type: signature, party: filer}
+
+checkboxes:
+  # -- Item 1 -----------------------------------------------------------------
+  appealing_order:
+    map: "APP-014[0].Page1[0].List1[0].lia[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 1a: I am appealing 'an order filed on' (check one of the pair)"
+  appealing_judgment:
+    map: "APP-014[0].Page1[0].List1[0].lia[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 1a: I am appealing 'a judgment entered on' (check one of the pair)"
+  designated_settled_statement:
+    map: "APP-014[0].Page1[0].List1[0].lic[0].LISTC[0].li1[0].Checkbox3[0]"
+    on_value: "/Yes"
+    doc: >-
+      Item 1c(1): I filed a notice designating the record on appeal,
+      choosing to use a settled statement. Either this or 1c(2), not
+      both.
+  order_sent_by_court:
+    map: "APP-014[0].Page1[0].List1[0].lic[0].LISTC[0].li2[0].Checkbox4[0]"
+    on_value: "/Yes"
+    doc: "Item 1c(2): 'The court sent me' an order granting my request to use a settled statement"
+  order_served_on_me:
+    map: "APP-014[0].Page1[0].List1[0].lic[0].LISTC[0].li2[0].Checkbox5[0]"
+    on_value: "/Yes"
+    doc: "Item 1c(2): 'I was served with' an order granting my request to use a settled statement"
+  ordered_to_modify:
+    map: "APP-014[0].Page1[0].List1[0].lid[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: >-
+      Item 1d: the court ordered me to modify or correct my proposed
+      settled statement (pair with modify_order_date). Unchecked on the
+      first proposed statement.
+
+  # -- Item 2 -----------------------------------------------------------------
+  reason_no_substantial_evidence:
+    map: "APP-014[0].Page1[0].List2[0].lia[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 2a: 'No substantial evidence' is a reason for the appeal"
+  attachment_2a:
+    map: "APP-014[0].Page1[0].List2[0].lia[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 2a: 'Attachment 2a' --- set automatically when the explanation spills"
+  reason_errors:
+    map: "APP-014[0].Page1[0].List2[0].lib[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 2b: 'Errors' of law or court procedure are a reason for the appeal"
+  attachment_2b:
+    map: "APP-014[0].Page1[0].List2[0].lib[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 2b: 'Attachment 2b' --- set automatically when the description spills"
+
+  # -- Item 3a (page 2) ---------------------------------------------------------
+  parties_testified_no:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].Checkbo11[0]"
+    on_value: "/1"
+    doc: "Item 3a: did any of the parties testify at the trial or hearing? No"
+  parties_testified_yes:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].Checkbo11[1]"
+    on_value: "/2"
+    doc: "Item 3a: Yes (then complete 3a(1), and 3a(2) for a second party)"
+  attachment_3a1:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].Check[0]"
+    on_value: "/1"
+    doc: "Item 3a(1): 'Attachment 3a(1)' --- set automatically when the summary spills"
+  party1_objection_no:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].lia[0].Checkbox40[0]"
+    on_value: "/1"
+    doc: "Item 3a(1)(a): did a party or attorney object to this party's testimony? No"
+  party1_objection_yes:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].lia[0].Checkbox40[1]"
+    on_value: "/2"
+    doc: "Item 3a(1)(a): Yes (specify in item 3b)"
+  party1_exhibits_admitted_no:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].lib[0].Checkbox41[0]"
+    on_value: "/1"
+    doc: "Item 3a(1)(b): were relevant exhibits presented during this testimony that the judge allowed as evidence? No"
+  party1_exhibits_admitted_yes:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].lib[0].Checkbox41[1]"
+    on_value: "/2"
+    doc: "Item 3a(1)(b): Yes (specify in item 3c)"
+  party1_exhibits_excluded_no:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].Item3[0].Checkbox43[0]"
+    on_value: "/1"
+    doc: "Item 3a(1)(c): were relevant exhibits presented during this testimony that the judge did NOT allow as evidence? No"
+  party1_exhibits_excluded_yes:
+    map: "APP-014[0].Page2[0].List3[0].lia[0].List1[0].Item3[0].Checkbox43[1]"
+    on_value: "/2"
+    doc: "Item 3a(1)(c): Yes (specify in item 3d)"
+
+  # -- Item 3a (page 3) ---------------------------------------------------------
+  attachment_3a2:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Item 3a(2): 'Attachment 3a(2)' --- set automatically when the summary spills"
+  party2_objection_no:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].lia[0].Checkbox50[0]"
+    on_value: "/1"
+    doc: "Item 3a(2)(a): objection to the second party's testimony? No"
+  party2_objection_yes:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].lia[0].Checkbox50[1]"
+    on_value: "/2"
+    doc: "Item 3a(2)(a): Yes (specify in item 3b)"
+  party2_exhibits_admitted_no:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].lib[0].Checkbox51[0]"
+    on_value: "/1"
+    doc: "Item 3a(2)(b): relevant exhibits allowed as evidence during the second party's testimony? No"
+  party2_exhibits_admitted_yes:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].lib[0].Checkbox51[1]"
+    on_value: "/2"
+    doc: "Item 3a(2)(b): Yes (specify in item 3c)"
+  party2_exhibits_excluded_no:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].lic[0].Checkbox52[0]"
+    on_value: "/1"
+    doc: "Item 3a(2)(c): relevant exhibits NOT allowed as evidence during the second party's testimony? No"
+  party2_exhibits_excluded_yes:
+    map: "APP-014[0].Page3[0].List3a2[0].lia[0].List2[0].lic[0].Checkbox52[1]"
+    on_value: "/2"
+    doc: "Item 3a(2)(c): Yes (specify in item 3d)"
+  other_parties_testified_no:
+    map: "APP-014[0].Page3[0].List3a3[0].Item1[0].Checkbox53[0]"
+    on_value: "/1"
+    doc: "Item 3a(3): was there testimony from other parties? No"
+  other_parties_testified_yes:
+    map: "APP-014[0].Page3[0].List3a3[0].Item1[0].Checkbox53[1]"
+    on_value: "/2"
+    doc: "Item 3a(3): Yes (fill out and attach form APP-014A)"
+
+  # -- Items 3b-3d (page 4): the Attachment boxes --------------------------------
+  attachment_3b:
+    map: "APP-014[0].Page4[0].List3[0].lib[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Item 3b: 'Attachment 3b' --- set automatically when the text spills"
+  attachment_3c:
+    map: "APP-014[0].Page4[0].List3[0].lic[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Item 3c: 'Attachment 3c' --- set automatically when the text spills"
+  attachment_3d:
+    map: "APP-014[0].Page4[0].List3[0].Item3[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Item 3d: 'Attachment 3d' --- set automatically when the text spills"
+
+  # -- Items 4-7 (page 5) --------------------------------------------------------
+  nonparty_testimony_no:
+    map: "APP-014[0].Page5[0].List4[0].li1[0].CheckBox60[0]"
+    on_value: "/1"
+    doc: "Item 4: testimony from another party or nonparty witnesses relevant to the reasons for the appeal? No (skip to item 5)"
+  nonparty_testimony_yes:
+    map: "APP-014[0].Page5[0].List4[0].li1[0].CheckBox60[1]"
+    on_value: "/2"
+    doc: "Item 4: Yes (fill out and attach form APP-014A)"
+  findings_no:
+    map: "APP-014[0].Page5[0].List5[0].lia[0].CheckBox61[0]"
+    on_value: "/1"
+    doc: "Item 5a: did the judge make findings at the hearing or trial? No"
+  findings_yes:
+    map: "APP-014[0].Page5[0].List5[0].lia[0].CheckBox61[1]"
+    on_value: "/2"
+    doc: "Item 5a: Yes (complete item 5b)"
+  attachment_5:
+    map: "APP-014[0].Page5[0].List5[0].lib[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Item 5b: 'Attachment 5' --- set automatically when the findings spill"
+  motions_yes:
+    map: "APP-014[0].Page5[0].List6[0].lia[0].CheckBox62[0]"
+    on_value: "/1"
+    doc: >-
+      Item 6a: are any reasons for appeal based on disagreement with a
+      ruling on a motion? YES (fill out 6b). Note the order flips here:
+      Yes is printed first.
+  motions_no:
+    map: "APP-014[0].Page5[0].List6[0].lia[0].CheckBox62[1]"
+    on_value: "/2"
+    doc: "Item 6a: No (skip to item 7)"
+  attachment_6:
+    map: "APP-014[0].Page5[0].List6[0].lib[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 6b: 'Attachment 6' --- set automatically when the description spills"
+  jury_instructions_yes:
+    map: "APP-014[0].Page5[0].List7[0].lib[0].CheckBox63[0]"
+    on_value: "/1"
+    doc: >-
+      Item 7a: are any reasons for appeal based on disagreement with a
+      ruling on a jury instruction? YES (fill out 7b). Yes is printed
+      first here too.
+  jury_instructions_no:
+    map: "APP-014[0].Page5[0].List7[0].lib[0].CheckBox63[1]"
+    on_value: "/2"
+    doc: "Item 7a: No (skip to item 8). The answer in any case tried without a jury."
+  attachment_7:
+    map: "APP-014[0].Page5[0].List7[0].lib[1].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 7b: 'Attachment 7' --- set automatically when the description spills"
+
+# Static gray under-rectangle at the foot of page 5 where the privacy
+# banner sits beside the Print/Save/Clear buttons --- page content, not
+# an annotation, so the flatten cannot remove it; painted over.
+whiteouts:
+  - page: 5
+    rect: [34, 5, 250, 34]
+
+agent_guide: |
+  APP-014 is the appellant's PROPOSED SETTLED STATEMENT in an unlimited
+  civil case (Cal. Rules of Court, rule 8.137, printed in the form's
+  footer): the appellant's own written summary of the oral proceedings
+  in the trial court, used as the record of them on appeal in place of
+  a reporter's transcript. The notice box on page 1 gives the two
+  rules the form itself states: read the Information Sheet for
+  Proposed Settled Statement (form APP-014-INFO) before completing it,
+  and FILE IT IN THE SUPERIOR COURT, not in the Court of Appeal. The
+  form prints no deadline; take the time to file from APP-014-INFO and
+  the rule, never from memory. All five pages are filed.
+
+  CAPTION. The filer block, superior court block, party names and
+  superior court case number resolve from standard front matter, and
+  the party names and case number repeat on pages 2-5. The parties are
+  named as in the TRIAL court (plaintiff/petitioner,
+  defendant/respondent, other parent/party), not as appellant and
+  respondent. The Court of Appeal number has no binding and is not
+  echoed automatically: once one is assigned, set all five of
+  appeal_case_number, appeal_case_number_p2, _p3, _p4 and _p5.
+  appeal_filed_date (under the title) and notice_of_appeal_date (item
+  1b) are the same date.
+
+  ITEM 1. 1a: exactly one of appealing_order / appealing_judgment,
+  with judgment_or_order_date. 1b: notice_of_appeal_date; the form
+  says a copy of the judgment or order appealed is attached (item 8
+  repeats it), so the packet needs that copy behind the form. 1c:
+  settled_statement_date plus either designated_settled_statement
+  (1c(1)) or, for 1c(2), one of order_sent_by_court /
+  order_served_on_me. 1d (ordered_to_modify + modify_order_date) only
+  when the court has ordered an earlier proposed statement corrected.
+
+  ITEM 2 drives everything after it: the testimony, exhibits, findings
+  and motions summarized in items 3-7 are those relevant to the
+  reasons given here. Check reason_no_substantial_evidence and/or
+  reason_errors and write the matching explanation.
+
+  NARRATIVE BOXES. The ten long answers (2a, 2b, 3a(1), 3a(2), 3b, 3c,
+  3d, 5b, 6b, 7b) are `fit: overflow_attachment`: text that does not
+  fit its box is replaced by "See Attachment N." and carried in full
+  on an appended MC-025 labeled to match, and the form's own
+  "Attachment N" box (attachment_2a ... attachment_7) is checked by
+  the engine. Do not set those boxes by hand unless you are attaching
+  a separately prepared attachment. A settled statement of any real
+  hearing will spill most of these; proofread the attachments.
+
+  ITEM 3 is a summary of what was SAID, not argument: the form says to
+  include only what was actually said and not to comment or give an
+  opinion, in 3a, 3c and 3d alike. 3a: parties_testified_yes/no; each
+  testifying party gets a page (party1_* on page 2, party2_* on page
+  3) with name, date, summary, and three Yes/No questions whose "Yes"
+  answers must be backed by text in 3b (objections), 3c (exhibits
+  admitted) and 3d (exhibits excluded). 3a(3)
+  (other_parties_testified_*) and item 4 (nonparty_testimony_*)
+  answered Yes each call for form APP-014A, a separate form this
+  descriptor does not produce.
+
+  ITEMS 5-7. 5a findings_yes/no, 5b findings. 6a motions_yes/no, 6b
+  motion_description. 7a jury_instructions_yes/no, 7b
+  jury_instruction_description. MIND THE ORDER: items 3, 4 and 5 print
+  "No" before "Yes", items 6 and 7 print "Yes" before "No"; the
+  logical names here say which is which, so never pick a box by
+  position. In a case tried to the court, 7a is No and 7b stays empty.
+
+  Example (self-represented appellant):
+
+      forms:
+        app014:
+          appeal_filed_date: "January 5, 2026"
+          appealing_order: true
+          judgment_or_order_date: "November 10, 2025"
+          notice_of_appeal_date: "January 5, 2026"
+          settled_statement_date: "January 15, 2026"
+          designated_settled_statement: true
+          reason_errors: true
+          errors_description: "..."
+          parties_testified_yes: true
+          party1_name: "Jane Roe"
+          party1_testified_date: "November 10, 2025"
+          party1_summary: "..."
+          party1_objection_no: true
+          party1_exhibits_admitted_no: true
+          party1_exhibits_excluded_no: true
+          other_parties_testified_no: true
+          nonparty_testimony_no: true
+          findings_yes: true
+          findings: "..."
+          motions_no: true
+          jury_instructions_no: true
+
+  ALWAYS left blank: sig_date and the signature (the party or attorney
+  signs and dates page 5; both are e-sign areas for `filer`), the FOR
+  COURT USE ONLY box, and atty_bar_no for a self-represented filer.
+  print_name defaults to the filer's name.

@@ -1,0 +1,395 @@
+# APP-009 — Proof of Service (Court of Appeal) (Judicial Council of
+# California)
+#
+# Two pages, both filed. Page 1: the Mail / Personal Service boxes in
+# the title, the three-line caption (case name, Court of Appeal case
+# number, superior court case number), the server's address (item 2),
+# the document served (item 3) and service by mail (item 3a). Page 2:
+# personal delivery (item 3b) and the declaration under penalty of
+# perjury. The printed notice sends electronic service to APP-009E.
+#
+# NOTE THE DECLARATION: item 1 recites "at least 18 years of age and
+# not a party to this legal action", so the person who signs is the
+# SERVER, never the party whose paper it is. Everything about the
+# server is blank by default.
+#
+# LiveCycle (XFA) form. Widget leaf names repeat all over the blank
+# (six `FillText3[0]`, three each of `FillText67/71/75/79[0]`, two
+# `ServiceMethod[0]`, two `MailMethod[0]`, two `CheckBox2[0]`), so
+# every map: below is the full dotted path; each was matched to the
+# printed form by position, with a fill of every field's own name.
+
+form: app009
+title: Proof of Service (Court of Appeal)
+domain: ca/appellate
+revision: "2017-01"           # footer: "APP-009 [Rev. January 1, 2017]"
+source_url: https://courts.ca.gov/documents/app009.pdf
+blank: app009.pdf
+technology: overlay
+
+# One signer: the person who mailed or delivered the document, who is
+# not a party (item 1).
+esign_parties: [server]
+
+fields:
+  # -- Page 1: caption ----------------------------------------------------
+  case_name:
+    map: "APP-009[0].Page1[0].P1Caption[0].TitlePartyName[0].CaseName[0]"
+    page: 1
+    doc: "Case Name (short title, e.g. 'Smith v. Roe')"
+    auto: short_title
+  appellate_case_number:
+    map: "APP-009[0].Page1[0].P1Caption[0].TitlePartyName[0].AppCaseNumber[0]"
+    page: 1
+    doc: >-
+      Court of Appeal Case Number --- empty until the Court of Appeal
+      has assigned one; no caption binding, supply it in the forms block
+    default: ""
+  case_number:
+    map: "APP-009[0].Page1[0].P1Caption[0].TitlePartyName[0].CaseNumber[0]"
+    page: 1
+    doc: "Superior Court Case Number"
+    auto: case_number
+
+  # -- Page 1, item 2: the server's address --------------------------------
+  server_address:
+    map: "APP-009[0].Page1[0].List2[0].LI1[0].FillText1[0]"
+    page: 1
+    doc: >-
+      Item 2: 'My [residence / business] address is (specify)' --- the
+      SERVER's address, on the line under the prompt; pair with
+      server_address_residence or server_address_business. Empty by
+      default; when no value is supplied the server types it at signing.
+    default: ""
+    align: left
+    esign: {type: text, party: server, unless: server_address}
+
+  # -- Page 1, item 3: the document served ----------------------------------
+  document_served:
+    map: "APP-009[0].Page1[0].List3[0].FillText1[0]"
+    page: 1
+    doc: >-
+      Item 3: the name of the document mailed or personally delivered
+      (two lines under the prompt)
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Page 1, item 3a: service by mail --------------------------------------
+  mail_date:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li2[0].FillText[0]"
+    page: 1
+    doc: "Item 3a(2): Date mailed"
+    default: ""
+  mail_served1_name:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li3[0].LIST3[0].Subli3a[0].List1[0].LI1[0].FillText3[0]"
+    page: 1
+    doc: "Item 3a(3)(a)(i): first person served by mail, Name"
+    default: ""
+    size_group: mail_served
+  mail_served1_address:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li3[0].LIST3[0].Subli3a[0].List1[0].LI2[0].FillText3[0]"
+    page: 1
+    doc: "Item 3a(3)(a)(ii): first person served by mail, Address as written on the envelope (three lines)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    size_group: mail_served
+  mail_served2_name:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li3[0].LIST3[0].Subli3b[0].List1[0].LI1[0].FillText3[0]"
+    page: 1
+    doc: "Item 3a(3)(b)(i): second person served by mail, Name"
+    default: ""
+    size_group: mail_served
+  mail_served2_address:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li3[0].LIST3[0].Subli3b[0].List1[0].LI2[0].FillText3[0]"
+    page: 1
+    doc: "Item 3a(3)(b)(ii): second person served by mail, Address (three lines)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    size_group: mail_served
+  mail_served3_name:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li3[0].LIST3[0].Subli3c[0].List1[0].LI1[0].FillText3[0]"
+    page: 1
+    doc: "Item 3a(3)(c)(i): third person served by mail, Name"
+    default: ""
+    size_group: mail_served
+  mail_served3_address:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li3[0].LIST3[0].Subli3c[0].List1[0].LI2[0].FillText3[0]"
+    page: 1
+    doc: "Item 3a(3)(c)(ii): third person served by mail, Address (three lines)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    size_group: mail_served
+  mail_place:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].Li4[0].FillText[0]"
+    page: 1
+    doc: >-
+      Item 3a(4): 'The document was mailed from (city and state)' ---
+      the server resides or is employed in the county of mailing
+    default: ""
+
+  # -- Page 2: caption echo ---------------------------------------------------
+  case_name_p2:
+    map: "APP-009[0].Page2[0].PxCaption[0].CaseName[0].CaseName[0]"
+    page: 2
+    doc: "Page-2 caption echo of the Case Name"
+    auto: short_title
+    fit: shrink_wrap
+    align: left
+    valign: top
+  appellate_case_number_p2:
+    map: "APP-009[0].Page2[0].PxCaption[0].CaseNos[0].AppCaseNumber[0]"
+    page: 2
+    doc: >-
+      Page-2 caption echo of the Court of Appeal Case Number (no
+      caption binding; set it together with appellate_case_number)
+    default: ""
+  case_number_p2:
+    map: "APP-009[0].Page2[0].PxCaption[0].CaseNos[0].CaseNumber[0]"
+    page: 2
+    doc: "Page-2 caption echo of the Superior Court Case Number"
+    auto: case_number
+
+  # -- Page 2, item 3b: personal delivery ---------------------------------------
+  personal_served1_name:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List1[0].LIST1[0].LI1[0].FillText67[0]"
+    page: 2
+    doc: "Item 3b(1)(a): first person served by personal delivery, Name"
+    default: ""
+    size_group: personal_served
+  personal_served1_address:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List1[0].LIST1[0].LI2[0].FillText71[0]"
+    page: 2
+    doc: "Item 3b(1)(b): Address where delivered (three lines)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    size_group: personal_served
+  personal_served1_date:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List1[0].LIST1[0].LI3[0].FillText75[0]"
+    page: 2
+    doc: "Item 3b(1)(c): Date delivered"
+    default: ""
+    size_group: personal_served
+  personal_served1_time:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List1[0].LIST1[0].LI4[0].FillText79[0]"
+    page: 2
+    doc: "Item 3b(1)(d): Time delivered"
+    default: ""
+    size_group: personal_served
+  personal_served2_name:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List2[0].LIST2[0].LI1[0].FillText67[0]"
+    page: 2
+    doc: "Item 3b(2)(a): second person served by personal delivery, Name"
+    default: ""
+    size_group: personal_served
+  personal_served2_address:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List2[0].LIST2[0].LI2[0].FillText71[0]"
+    page: 2
+    doc: "Item 3b(2)(b): Address where delivered (three lines)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    size_group: personal_served
+  personal_served2_date:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List2[0].LIST2[0].LI3[0].FillText75[0]"
+    page: 2
+    doc: "Item 3b(2)(c): Date delivered"
+    default: ""
+    size_group: personal_served
+  personal_served2_time:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List2[0].LIST2[0].LI4[0].FillText79[0]"
+    page: 2
+    doc: "Item 3b(2)(d): Time delivered"
+    default: ""
+    size_group: personal_served
+  personal_served3_name:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List3[0].LIST3[0].LI1[0].FillText67[0]"
+    page: 2
+    doc: "Item 3b(3)(a): third person served by personal delivery, Name"
+    default: ""
+    size_group: personal_served
+  personal_served3_address:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List3[0].LIST3[0].LI2[0].FillText71[0]"
+    page: 2
+    doc: "Item 3b(3)(b): Address where delivered (three lines)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    size_group: personal_served
+  personal_served3_date:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List3[0].LIST3[0].LI3[0].FillText75[0]"
+    page: 2
+    doc: "Item 3b(3)(c): Date delivered"
+    default: ""
+    size_group: personal_served
+  personal_served3_time:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].List3[0].LIST3[0].LI4[0].FillText79[0]"
+    page: 2
+    doc: "Item 3b(3)(d): Time delivered"
+    default: ""
+    size_group: personal_served
+
+  # -- Page 2: declaration -------------------------------------------------------
+  sig_date:
+    map: "APP-009[0].Page2[0].SigBlock[0].SigDate[0]"
+    page: 2
+    doc: "Date beside the declaration --- LEAVE BLANK for signing time"
+    default: ""
+    esign: {type: date, party: server}
+  print_name:
+    map: "APP-009[0].Page2[0].SigBlock[0].Text2[0]"
+    page: 2
+    doc: >-
+      (TYPE OR PRINT NAME OF PERSON COMPLETING THIS FORM) --- the
+      SERVER's name, never the party's. Empty by default; when no value
+      is supplied the server types it at signing.
+    default: ""
+    esign: {type: name, party: server, unless: print_name}
+  signature:
+    page: 2
+    # No widget exists for the signature stroke; hand-authored rect on
+    # the rule above (SIGNATURE OF PERSON COMPLETING THIS FORM), right
+    # of the printed arrowhead, verified with `sc form preview app009`.
+    rect: [332, 115, 556, 140]
+    doc: "SIGNATURE OF PERSON COMPLETING THIS FORM --- reserved for the server; never machine-filled"
+    default: ""
+    esign: {type: signature, party: server}
+
+checkboxes:
+  # Title box: which kind of service this proof covers.
+  title_mail:
+    map: "APP-009[0].Page1[0].P1Caption[0].AppCrtInfo[0].CheckBoa2[0]"
+    on_value: "/1"
+    doc: "Title box: 'Mail' (pair with served_by_mail, item 3a)"
+  title_personal_service:
+    map: "APP-009[0].Page1[0].P1Caption[0].AppCrtInfo[0].CheckBoa2[1]"
+    on_value: "/2"
+    doc: "Title box: 'Personal Service' (pair with served_by_personal_delivery, item 3b)"
+  server_address_residence:
+    map: "APP-009[0].Page1[0].List2[0].LI1[0].ServerAddCB[0]"
+    on_value: "/1"
+    doc: "Item 2: the address given is the server's 'residence'"
+  server_address_business:
+    map: "APP-009[0].Page1[0].List2[0].LI1[0].ServerAddCB[1]"
+    on_value: "/2"
+    doc: "Item 2: the address given is the server's 'business'"
+  served_by_mail:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].ServiceMethod[0]"
+    on_value: "/1"
+    doc: "Item 3a: 'Mail. I mailed a copy of the document identified above as follows'"
+  mail_deposited_usps:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li1[0].LIST[0].Sublia[0].MailMethod[0]"
+    on_value: "/1"
+    doc: "Item 3a(1)(a): deposited the sealed envelope(s) with the U.S. Postal Service, postage fully prepaid"
+  mail_business_practice:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li1[0].LIST[0].Sublib[0].MailMethod[0]"
+    on_value: "/2"
+    doc: "Item 3a(1)(b): placed the envelope(s) for collection and mailing following ordinary business practices (same leaf name as 3a(1)(a), different widget and state)"
+  mail_additional_served:
+    map: "APP-009[0].Page1[0].List3[0].Lia[0].LISTA[0].li3[0].LIST3[0].Subli3c[0].List1[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 3a(3): additional persons served by mail are listed on an attached page headed 'APP-009, Item 3a'"
+  served_by_personal_delivery:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].ServiceMethod[0]"
+    on_value: "/2"
+    doc: "Item 3b: 'Personal delivery. I personally delivered a copy of the document identified above as follows'"
+  personal_additional_served:
+    map: "APP-009[0].Page2[0].List3b[0].lib[0].LISTB[0].servOF[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 3b: names, addresses, delivery dates and times of additional persons served are listed on an attached page headed 'APP-009, Item 3b'"
+
+checkbox_groups:
+  - boxes: [server_address_residence, server_address_business]
+    require: at_most_one
+  - boxes: [mail_deposited_usps, mail_business_practice]
+    require: at_most_one
+
+# Static gray under-rectangle at the foot of page 2 where the privacy
+# banner's widget sat --- page content the flatten cannot remove;
+# painted over (same LiveCycle-era quirk as MC-040).
+whiteouts:
+  - page: 2
+    rect: [35, 11, 248, 36]
+
+agent_guide: |
+  APP-009 proves that a document was served by MAIL or by PERSONAL
+  DELIVERY in a proceeding in the Court of Appeal. The form's own
+  notice says to read the Information Sheet for Proof of Service
+  (Court of Appeal) (form APP-009-INFO) before completing it, and NOT
+  to use it for electronic service: that is form APP-009E (`app009e`).
+  It is an optional form (footer: "Form Approved for Optional Use").
+  Both pages are filed even when only one method was used; the
+  declaration and signature are on page 2.
+
+  WHO SIGNS. Item 1 is printed: "At the time of service I was at least
+  18 years of age and not a party to this legal action." The person
+  completing the form is therefore the SERVER, a non-party adult. A
+  self-represented appellant or respondent cannot mail or hand over
+  their own papers and sign this form. Never put the filer's name in
+  print_name or the filer's address in server_address.
+
+  Caption: case_name binds the short title (short_title, else
+  "<petitioner> v. <respondent>"), case_number binds the superior
+  court number. The Court of Appeal number has no caption binding and
+  is empty until the court assigns one; set BOTH copies:
+
+      forms:
+        app009:
+          appellate_case_number: "A000000"
+          appellate_case_number_p2: "A000000"
+          title_mail: true
+          server_address_business: true
+          server_address: "100 Main Street, Example City, CA 90000"
+          document_served: "Appellant's Opening Brief"
+          served_by_mail: true
+          mail_deposited_usps: true
+          mail_date: "March 2, 2026"
+          mail_served1_name: "John Smith"
+          mail_served1_address: "200 Oak Avenue\nExample City, CA 90000"
+          mail_place: "Example City, California"
+          print_name: "Pat Server"
+
+  Service by mail (item 3a, page 1): check title_mail and
+  served_by_mail, then ONE of mail_deposited_usps (the server put the
+  sealed, stamped envelope in the mail) or mail_business_practice (an
+  office's ordinary collection-and-mailing practice). mail_date is the
+  date mailed, mail_place the city and state it was mailed from (the
+  server resides or is employed in that county). Up to three
+  addressees: mail_served1..3_name and _address, the address exactly as
+  on the envelope. More than three: check mail_additional_served and
+  attach a page headed "APP-009, Item 3a".
+
+  Personal delivery (item 3b, page 2): check title_personal_service
+  and served_by_personal_delivery; for each of up to three persons give
+  personal_servedN_name, _address (where delivered), _date and _time.
+  More than three: check personal_additional_served and attach a page
+  headed "APP-009, Item 3b".
+
+  A proof may cover both methods (some persons mailed, some handed the
+  document): check both title boxes and both item-3 boxes. item 3
+  (document_served) names one document; describe it by its exact title.
+
+  E-signing: the single party is `server`. sig_date and the signature
+  are always reserved. server_address and print_name are reserved for
+  the server to type ONLY when no value was supplied for them in the
+  forms block; supply them when known and the signing request asks for
+  the date and signature alone.
+  The engine reads that from the source's forms block: a value passed
+  only through `sc form fill --data` is drawn but does not drop its
+  typed area from the e-sign sidecar, so a form headed for e-signature
+  takes these two values in the forms block.
+
+  ALWAYS left blank: sig_date and the signature (the server dates and
+  signs). Blank by default: every item-2 and item-3 field and box, the
+  printed name, and the Court of Appeal case number.

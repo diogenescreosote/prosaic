@@ -1,0 +1,1210 @@
+# APP-003 — Appellant's Notice Designating Record on Appeal
+# (Unlimited Civil Case) (Judicial Council of California)
+#
+# Four pages, all filed, approved for OPTIONAL use. The appellant tells
+# the SUPERIOR court (the form is filed there, not in the Court of
+# Appeal) what record goes up: item 1, how the documents are provided
+# (clerk's transcript, appendix, original file, agreed statement);
+# item 2, whether and how the oral proceedings are provided (none,
+# reporter's transcript, agreed statement, settled statement); item 3,
+# an administrative record; item 4, the clerk's transcript designation
+# (4a required documents, 4b additional documents, 4c exhibits);
+# item 5, the reporter's transcript designation; item 6, the settled
+# statement designation; item 7, whether all testimony is designated
+# and, if not, the points on appeal.
+#
+# Overlay technology (ADR-0046): values draw at widget rects, output
+# flattens; the Print/Save/Clear buttons and the privacy banner are
+# stripped before the bake. Every mapping below was verified
+# empirically on the shipped blank (fill, rasterize, look). The form
+# has no appellate district or division box: the Court of Appeal is
+# identified only by its case number, "if known".
+
+form: app003
+title: Appellant's Notice Designating Record on Appeal (Unlimited Civil Case)
+domain: ca/appellate
+revision: "2019-01"           # footer: "APP-003 [Rev. January 1, 2019]"
+source_url: https://courts.ca.gov/documents/app003.pdf
+blank: app003.pdf
+technology: overlay
+
+# E-sign roles (ADR-0033): one signer, the appellant or the appellant's
+# attorney, on page 4.
+esign_parties: [filer]
+
+chrome_fields: ["Print[0]", "Save[0]", "Reset[0]", "Warning[0]"]
+
+# Static gray under-rectangle on page 4 where the stripped privacy
+# banner sat (Warning widget rect [36.3, 12.6, 247.6, 35.8] in PDF
+# points); painted over, clear of the footer title above it.
+whiteouts:
+  - page: 4
+    rect: [35, 10.5, 249, 37]
+
+fields:
+  # -- Page 1: attorney/party block ------------------------------------------
+  atty_bar_no:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyBarNo[0]"
+    page: 1
+    doc: "STATE BAR NUMBER (a self-represented appellant has none; drawn only when filer_bar_number is set)"
+    auto: filer_bar_number
+  atty_name:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Name[0]"
+    page: 1
+    doc: "NAME of the attorney or self-represented party"
+    auto: filer_name_bare
+  atty_firm:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyFirm[0]"
+    page: 1
+    doc: "FIRM NAME"
+    auto: filer_firm
+  atty_street:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Street[0]"
+    page: 1
+    doc: "STREET ADDRESS"
+    auto: filer_street
+  atty_city:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].City[0]"
+    page: 1
+    doc: "CITY"
+    auto: filer_city
+  atty_state:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].State[0]"
+    page: 1
+    doc: "STATE"
+    auto: filer_state
+    example: "CA"
+  atty_zip:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Zip[0]"
+    page: 1
+    doc: "ZIP CODE"
+    auto: filer_zip
+  phone:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Phone[0]"
+    page: 1
+    doc: "TELEPHONE NO."
+    auto: phone
+  fax:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Fax[0]"
+    page: 1
+    doc: "FAX NO."
+    auto: fax
+  email:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Email[0]"
+    page: 1
+    doc: "E-MAIL ADDRESS"
+    auto: email
+  attorney_for:
+    map: "APP-003[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyFor[0]"
+    page: 1
+    doc: "ATTORNEY FOR (name), or the filer's own role if self-represented"
+    auto: attorney_for
+
+  # -- Page 1: court block (the SUPERIOR court: the form is filed there) --------
+  court_county:
+    map: "APP-003[0].Page1[0].P1Caption[0].CourtInfo[0].CrtCounty[0]"
+    page: 1
+    doc: "County name after 'SUPERIOR COURT OF CALIFORNIA, COUNTY OF'"
+    auto: court_county
+  court_street_address:
+    map: "APP-003[0].Page1[0].P1Caption[0].CourtInfo[0].CrtStreet[0]"
+    page: 1
+    doc: "Superior court STREET ADDRESS"
+    auto: court_street_address
+  court_mailing_address:
+    map: "APP-003[0].Page1[0].P1Caption[0].CourtInfo[0].CrtMailingAdd[0]"
+    page: 1
+    doc: "Superior court MAILING ADDRESS"
+    auto: court_mailing_address
+  court_city_zip:
+    map: "APP-003[0].Page1[0].P1Caption[0].CourtInfo[0].CrtCityZip[0]"
+    page: 1
+    doc: "Superior court CITY AND ZIP CODE"
+    auto: court_city_zip
+  court_branch:
+    map: "APP-003[0].Page1[0].P1Caption[0].CourtInfo[0].CrtBranch[0]"
+    page: 1
+    doc: "Superior court BRANCH NAME"
+    auto: court_branch
+
+  # -- Page 1: parties, case numbers, appeal date -------------------------------
+  petitioner:
+    map: "APP-003[0].Page1[0].P1Caption[0].TitlePartyName[0].Party1[0]"
+    page: 1
+    doc: "PLAINTIFF/PETITIONER (as captioned in the superior court)"
+    auto: petitioner
+  respondent:
+    map: "APP-003[0].Page1[0].P1Caption[0].TitlePartyName[0].Party2[0]"
+    page: 1
+    doc: "DEFENDANT/RESPONDENT (as captioned in the superior court)"
+    auto: respondent
+  other_party:
+    map: "APP-003[0].Page1[0].P1Caption[0].TitlePartyName[0].Party3[0]"
+    page: 1
+    doc: "OTHER PARENT/PARTY"
+    auto: other_party
+  appeal_filed_date:
+    map: "APP-003[0].Page1[0].P1Caption[0].AppealDate[0].AppealDate[0]"
+    page: 1
+    doc: "RE: Appeal filed on (date): the date the notice of appeal was filed in the superior court"
+    default: ""
+  case_number:
+    map: "APP-003[0].Page1[0].P1Caption[0].captionSub[0].CaseNumber[0].CaseNumber[0]"
+    page: 1
+    doc: "SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+  appellate_case_number:
+    map: "APP-003[0].Page1[0].P1Caption[0].captionSub[0].APPCaseNumber[0].AppCaseNumber[0]"
+    page: 1
+    doc: "COURT OF APPEAL CASE NUMBER (if known): no auto binding; blank until the Court of Appeal assigns one"
+    default: ""
+
+  # -- Page 2: caption echo ----------------------------------------------------
+  case_name_p2:
+    map: "APP-003[0].Page2[0].pXCaption[0].CaseName[0].CaseName_ft[0]"
+    page: 2
+    doc: "Page-2 CASE NAME (short title, e.g. 'Smith v. Roe')"
+    auto: short_title
+    fit: shrink_wrap
+  case_number_p2:
+    map: "APP-003[0].Page2[0].pXCaption[0].CaseNumber[0].CaseNumber[0]"
+    page: 2
+    doc: "Page-2 SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+
+  # -- Page 2, item 3: administrative proceeding table (5 rows x 2 columns) -----
+  admin_title_1:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingTitle1[0]"
+    page: 2
+    doc: "Item 3, row 1, column 'Title of Administrative Proceeding'"
+    default: ""
+    size_group: item3
+  admin_date_1:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingDate1[0]"
+    page: 2
+    doc: "Item 3, row 1, column 'Date or Dates'"
+    default: ""
+    size_group: item3
+  admin_title_2:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingTitle2[0]"
+    page: 2
+    doc: "Item 3, row 2, column 'Title of Administrative Proceeding'"
+    default: ""
+    size_group: item3
+  admin_date_2:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingDate2[0]"
+    page: 2
+    doc: "Item 3, row 2, column 'Date or Dates'"
+    default: ""
+    size_group: item3
+  admin_title_3:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingTitle3[0]"
+    page: 2
+    doc: "Item 3, row 3, column 'Title of Administrative Proceeding'"
+    default: ""
+    size_group: item3
+  admin_date_3:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingDate3[0]"
+    page: 2
+    doc: "Item 3, row 3, column 'Date or Dates'"
+    default: ""
+    size_group: item3
+  admin_title_4:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingTitle4[0]"
+    page: 2
+    doc: "Item 3, row 4, column 'Title of Administrative Proceeding'"
+    default: ""
+    size_group: item3
+  admin_date_4:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingDate4[0]"
+    page: 2
+    doc: "Item 3, row 4, column 'Date or Dates'"
+    default: ""
+    size_group: item3
+  admin_title_5:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingTitle5[0]"
+    page: 2
+    doc: "Item 3, row 5, column 'Title of Administrative Proceeding'"
+    default: ""
+    size_group: item3
+  admin_date_5:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].AdmProceedingDate5[0]"
+    page: 2
+    doc: "Item 3, row 5, column 'Date or Dates'"
+    default: ""
+    size_group: item3
+
+  # -- Page 2, item 4a: required documents. The titles are PRINTED on the form;
+  #    only the 'Date of Filing' column is fillable (7 rows). Widget names are
+  #    off by one against the printed numbering: DocFilingDate[0] is row (1),
+  #    DocFilingDate1[0] is row (2), ... DocFilingDate6[0] is row (7).
+  #    align/valign are pinned: left alone, the layout classifier reads row
+  #    (5)'s printed title as a label and row (7)'s footer rule as a signature
+  #    line and draws those dates outside the column.
+  req_doc_date_1_notice_of_appeal:
+    map: "APP-003[0].Page2[0].List4[0].LI1[0].LI4a[0].li4a1[0].DocFilingDate[0]"
+    page: 2
+    doc: "Item 4a(1) 'Date of Filing' for: Notice of appeal"
+    default: ""
+    size_group: item4a
+    align: center
+    valign: middle
+    example: "January 2, 2026"
+  req_doc_date_2_notice_designating_record:
+    map: "APP-003[0].Page2[0].List4[0].LI1[0].LI4a[0].li4a2[0].DocFilingDate1[0]"
+    page: 2
+    doc: "Item 4a(2) 'Date of Filing' for: Notice designating record on appeal (this document)"
+    default: ""
+    size_group: item4a
+    align: center
+    valign: middle
+    example: "January 2, 2026"
+  req_doc_date_3_judgment_or_order:
+    map: "APP-003[0].Page2[0].List4[0].LI1[0].LI4a[0].li4a3[0].DocFilingDate2[0]"
+    page: 2
+    doc: "Item 4a(3) 'Date of Filing' for: Judgment or order appealed from"
+    default: ""
+    size_group: item4a
+    align: center
+    valign: middle
+    example: "January 2, 2026"
+  req_doc_date_4_notice_of_entry:
+    map: "APP-003[0].Page2[0].List4[0].LI1[0].LI4a[0].li4a4[0].DocFilingDate3[0]"
+    page: 2
+    doc: "Item 4a(4) 'Date of Filing' for: Notice of entry of judgment (if any)"
+    default: ""
+    size_group: item4a
+    align: center
+    valign: middle
+    example: "January 2, 2026"
+  req_doc_date_5_posttrial_motion_notice:
+    map: "APP-003[0].Page2[0].List4[0].LI1[0].LI4a[0].li4a5[0].DocFilingDate4[0]"
+    page: 2
+    doc: "Item 4a(5) 'Date of Filing' for: Notice of intention to move for new trial or motion to vacate the judgment, for judgment notwithstanding the verdict, or for reconsideration of an appealed order (if any)"
+    default: ""
+    size_group: item4a
+    align: center
+    valign: middle
+    example: "January 2, 2026"
+  req_doc_date_6_posttrial_ruling:
+    map: "APP-003[0].Page2[0].List4[0].LI1[0].LI4a[0].li4a6[0].DocFilingDate5[0]"
+    page: 2
+    doc: "Item 4a(6) 'Date of Filing' for: Ruling on one or more of the items listed in (5)"
+    default: ""
+    size_group: item4a
+    align: center
+    valign: middle
+    example: "January 2, 2026"
+  req_doc_date_7_register_of_actions:
+    map: "APP-003[0].Page2[0].List4[0].LI1[0].LI4a[0].li4a7[0].DocFilingDate6[0]"
+    page: 2
+    doc: "Item 4a(7) 'Date of Filing' for: Register of actions or docket (if any)"
+    default: ""
+    size_group: item4a
+    align: center
+    valign: middle
+    example: "January 2, 2026"
+
+  # -- Page 3: caption echo ----------------------------------------------------
+  case_name_p3:
+    map: "APP-003[0].Page3[0].pXCaption[0].CaseName[0].CaseName_ft[0]"
+    page: 3
+    doc: "Page-3 CASE NAME (short title, e.g. 'Smith v. Roe')"
+    auto: short_title
+    fit: shrink_wrap
+  case_number_p3:
+    map: "APP-003[0].Page3[0].pXCaption[0].CaseNumber[0].CaseNumber_ft[0]"
+    page: 3
+    doc: "Page-3 SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+
+  # -- Page 3, item 4b: additional documents, rows (8)-(11), 2 columns ----------
+  #    Widgets DocTitle1..4 / DocFilingDate1..4 are the printed rows (8)..(11).
+  doc_title_8:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b8[0].DocTitle1[0]"
+    page: 3
+    doc: "Item 4b(8), column 'Document Title and Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  doc_date_8:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b8[0].DocFilingDate1[0]"
+    page: 3
+    doc: "Item 4b(8), column 'Date of Filing' (or date signed, if the filing date is unavailable)"
+    default: ""
+    size_group: item4b_dates
+  doc_title_9:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b9[0].DocTitle2[0]"
+    page: 3
+    doc: "Item 4b(9), column 'Document Title and Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  doc_date_9:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b9[0].DocFilingDate2[0]"
+    page: 3
+    doc: "Item 4b(9), column 'Date of Filing' (or date signed, if the filing date is unavailable)"
+    default: ""
+    size_group: item4b_dates
+  doc_title_10:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b10[0].DocTitle3[0]"
+    page: 3
+    doc: "Item 4b(10), column 'Document Title and Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  doc_date_10:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b10[0].DocFilingDate3[0]"
+    page: 3
+    doc: "Item 4b(10), column 'Date of Filing' (or date signed, if the filing date is unavailable)"
+    default: ""
+    size_group: item4b_dates
+  doc_title_11:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b11[0].DocTitle4[0]"
+    page: 3
+    doc: "Item 4b(11), column 'Document Title and Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  doc_date_11:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].li4b11[0].DocFilingDate4[0]"
+    page: 3
+    doc: "Item 4b(11), column 'Date of Filing' (or date signed, if the filing date is unavailable)"
+    default: ""
+    size_group: item4b_dates
+
+  # -- Page 3, item 4c: exhibits, rows (1)-(4), 3 columns -----------------------
+  exhibit_number_1:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c1[0].ExhibitNumber1[0]"
+    page: 3
+    doc: "Item 4c(1), column 'Exhibit Number' (e.g. Plaintiff's #1, Defendant's A)"
+    default: ""
+    size_group: item4c
+    example: "Plaintiff's #1"
+  exhibit_desc_1:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c1[0].ExhibitDesc1[0]"
+    page: 3
+    doc: "Item 4c(1), column 'Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  exhibit_admitted_1:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c1[0].ExhibitAdmitted1[0]"
+    page: 3
+    doc: "Item 4c(1), column 'Admitted (Yes/No)': the word Yes or No"
+    default: ""
+    size_group: item4c
+    example: "Yes"
+  exhibit_number_2:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c2[0].ExhibitNumber2[0]"
+    page: 3
+    doc: "Item 4c(2), column 'Exhibit Number' (e.g. Plaintiff's #1, Defendant's A)"
+    default: ""
+    size_group: item4c
+    example: "Plaintiff's #1"
+  exhibit_desc_2:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c2[0].ExhibitDesc2[0]"
+    page: 3
+    doc: "Item 4c(2), column 'Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  exhibit_admitted_2:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c2[0].ExhibitAdmitted2[0]"
+    page: 3
+    doc: "Item 4c(2), column 'Admitted (Yes/No)': the word Yes or No"
+    default: ""
+    size_group: item4c
+    example: "Yes"
+  exhibit_number_3:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c3[0].ExhibitNumber3[0]"
+    page: 3
+    doc: "Item 4c(3), column 'Exhibit Number' (e.g. Plaintiff's #1, Defendant's A)"
+    default: ""
+    size_group: item4c
+    example: "Plaintiff's #1"
+  exhibit_desc_3:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c3[0].ExhibitDesc3[0]"
+    page: 3
+    doc: "Item 4c(3), column 'Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  exhibit_admitted_3:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c3[0].ExhibitAdmitted3[0]"
+    page: 3
+    doc: "Item 4c(3), column 'Admitted (Yes/No)': the word Yes or No"
+    default: ""
+    size_group: item4c
+    example: "Yes"
+  exhibit_number_4:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c4[0].ExhibitNumber4[0]"
+    page: 3
+    doc: "Item 4c(4), column 'Exhibit Number' (e.g. Plaintiff's #1, Defendant's A)"
+    default: ""
+    size_group: item4c
+    example: "Plaintiff's #1"
+  exhibit_desc_4:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c4[0].ExhibitDesc4[0]"
+    page: 3
+    doc: "Item 4c(4), column 'Description' (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  exhibit_admitted_4:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].li4c4[0].ExhibitAdmitted4[0]"
+    page: 3
+    doc: "Item 4c(4), column 'Admitted (Yes/No)': the word Yes or No"
+    default: ""
+    size_group: item4c
+    example: "Yes"
+
+  # -- Page 4: caption echo ----------------------------------------------------
+  case_name_p4:
+    map: "APP-003[0].Page4[0].pXCaption[0].CaseName[0].CaseName_ft[0]"
+    page: 4
+    doc: "Page-4 CASE NAME (short title, e.g. 'Smith v. Roe')"
+    auto: short_title
+    fit: shrink_wrap
+  case_number_p4:
+    map: "APP-003[0].Page4[0].pXCaption[0].CaseNumber[0].CaseNumber_ft[0]"
+    page: 4
+    doc: "Page-4 SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+
+  # -- Page 4, item 5b: proceedings for the reporter's transcript, rows (1)-(4) ------
+  #    Columns: Date | Department | Full/Partial Day | Description | Reporter's
+  #    Name | Prev. prepared? (Yes/No checkboxes, below under checkboxes:).
+  #    The Date column is 47pt wide: the row starts at 9pt so m/d/yyyy
+  #    clears the printed row number, and every column matches it.
+  rt_date_1:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b1[0].ProceedingDate1[0]"
+    page: 4
+    doc: "Item 5b(1), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "1/2/2026"
+  rt_dept_1:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b1[0].ProceedingDept1[0]"
+    page: 4
+    doc: "Item 5b(1), column 'Department'"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "12"
+  rt_full_partial_1:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b1[0].ProceedingFullPart1[0]"
+    page: 4
+    doc: "Item 5b(1), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "Full"
+  rt_desc_1:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b1[0].ProceedingDesc1[0]"
+    page: 4
+    doc: "Item 5b(1), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  rt_reporter_1:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b1[0].ProceedingReporter1[0]"
+    page: 4
+    doc: "Item 5b(1), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  rt_date_2:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b2[0].ProceedingDate2[0]"
+    page: 4
+    doc: "Item 5b(2), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "1/2/2026"
+  rt_dept_2:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b2[0].ProceedingDept2[0]"
+    page: 4
+    doc: "Item 5b(2), column 'Department'"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "12"
+  rt_full_partial_2:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b2[0].ProceedingFullPart2[0]"
+    page: 4
+    doc: "Item 5b(2), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "Full"
+  rt_desc_2:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b2[0].ProceedingDesc2[0]"
+    page: 4
+    doc: "Item 5b(2), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  rt_reporter_2:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b2[0].ProceedingReporter2[0]"
+    page: 4
+    doc: "Item 5b(2), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  rt_date_3:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b3[0].ProceedingDate3[0]"
+    page: 4
+    doc: "Item 5b(3), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "1/2/2026"
+  rt_dept_3:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b3[0].ProceedingDept3[0]"
+    page: 4
+    doc: "Item 5b(3), column 'Department'"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "12"
+  rt_full_partial_3:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b3[0].ProceedingFullPart3[0]"
+    page: 4
+    doc: "Item 5b(3), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "Full"
+  rt_desc_3:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b3[0].ProceedingDesc3[0]"
+    page: 4
+    doc: "Item 5b(3), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  rt_reporter_3:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b3[0].ProceedingReporter3[0]"
+    page: 4
+    doc: "Item 5b(3), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  rt_date_4:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b4[0].ProceedingDate4[0]"
+    page: 4
+    doc: "Item 5b(4), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "1/2/2026"
+  rt_dept_4:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b4[0].ProceedingDept4[0]"
+    page: 4
+    doc: "Item 5b(4), column 'Department'"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "12"
+  rt_full_partial_4:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b4[0].ProceedingFullPart4[0]"
+    page: 4
+    doc: "Item 5b(4), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item5b
+    font_size: 9
+    example: "Full"
+  rt_desc_4:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b4[0].ProceedingDesc4[0]"
+    page: 4
+    doc: "Item 5b(4), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  rt_reporter_4:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b4[0].ProceedingReporter4[0]"
+    page: 4
+    doc: "Item 5b(4), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+
+  # -- Page 4, item 6: proceedings for the settled statement, rows (1)-(4) ------
+  #    Columns: Date | Department | Full/Partial Day | Description | Reporter's
+  #    Name | Prev. prepared? (Yes/No checkboxes, below under checkboxes:).
+  #    The Date column is 47pt wide: the row starts at 9pt so m/d/yyyy
+  #    clears the printed row number, and every column matches it.
+  ss_date_1:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li6a[0].ProceedingDate1[0]"
+    page: 4
+    doc: "Item 6(1), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "1/2/2026"
+  ss_dept_1:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li6a[0].ProceedingDept1[0]"
+    page: 4
+    doc: "Item 6(1), column 'Department'"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "12"
+  ss_full_partial_1:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li6a[0].ProceedingFullPart1[0]"
+    page: 4
+    doc: "Item 6(1), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "Full"
+  ss_desc_1:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li6a[0].ProceedingDesc1[0]"
+    page: 4
+    doc: "Item 6(1), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  ss_reporter_1:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li6a[0].ProceedingReporter1[0]"
+    page: 4
+    doc: "Item 6(1), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  ss_date_2:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li62[0].ProceedingDate2[0]"
+    page: 4
+    doc: "Item 6(2), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "1/2/2026"
+  ss_dept_2:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li62[0].ProceedingDept2[0]"
+    page: 4
+    doc: "Item 6(2), column 'Department'"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "12"
+  ss_full_partial_2:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li62[0].ProceedingFullPart2[0]"
+    page: 4
+    doc: "Item 6(2), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "Full"
+  ss_desc_2:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li62[0].ProceedingDesc2[0]"
+    page: 4
+    doc: "Item 6(2), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  ss_reporter_2:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li62[0].ProceedingReporter2[0]"
+    page: 4
+    doc: "Item 6(2), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  ss_date_3:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li63[0].ProceedingDate3[0]"
+    page: 4
+    doc: "Item 6(3), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "1/2/2026"
+  ss_dept_3:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li63[0].ProceedingDept3[0]"
+    page: 4
+    doc: "Item 6(3), column 'Department'"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "12"
+  ss_full_partial_3:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li63[0].ProceedingFullPart3[0]"
+    page: 4
+    doc: "Item 6(3), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "Full"
+  ss_desc_3:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li63[0].ProceedingDesc3[0]"
+    page: 4
+    doc: "Item 6(3), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  ss_reporter_3:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li63[0].ProceedingReporter3[0]"
+    page: 4
+    doc: "Item 6(3), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  ss_date_4:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li64[0].ProceedingDate4[0]"
+    page: 4
+    doc: "Item 6(4), column 'Date' (narrow: use m/d/yyyy)"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "1/2/2026"
+  ss_dept_4:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li64[0].ProceedingDept4[0]"
+    page: 4
+    doc: "Item 6(4), column 'Department'"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "12"
+  ss_full_partial_4:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li64[0].ProceedingFullPart4[0]"
+    page: 4
+    doc: "Item 6(4), column 'Full/Partial Day': the word Full or Partial"
+    default: ""
+    size_group: item6
+    font_size: 9
+    example: "Full"
+  ss_desc_4:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li64[0].ProceedingDesc4[0]"
+    page: 4
+    doc: "Item 6(4), column 'Description' (two-line box; e.g. motions before trial, taking of testimony)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+  ss_reporter_4:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li64[0].ProceedingReporter4[0]"
+    page: 4
+    doc: "Item 6(4), column 'Reporter's Name' (if known; two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    font_size: 9
+
+  # -- Page 4, item 7b: points on appeal -----------------------------------------
+  points_on_appeal:
+    map: "APP-003[0].Page4[0].List7[0].LI2[0].PointsOnAppeal[0]"
+    page: 4
+    doc: "Item 7b: the points the appellant intends to raise on appeal, required only when the designated proceedings do NOT include all of the testimony (the large box under 'Points are set forth'). Check item7b_points_below with it; if the points go on a separate page instead, leave this blank and check item7b_points_attachment."
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Page 4: signature block ---------------------------------------------------
+  sig_date:
+    map: "APP-003[0].Page4[0].Sign[0].SigDate[0]"
+    page: 4
+    doc: "Date beside the signature (LEAVE BLANK for signing time)"
+    default: ""
+    esign: {type: date, party: filer}
+  print_name:
+    map: "APP-003[0].Page4[0].Sign[0].Text1[0]"
+    page: 4
+    doc: "(TYPE OR PRINT NAME) under the left rule: the appellant or the appellant's attorney"
+    auto: filer_name_bare
+  signature:
+    page: 4
+    # No widget exists for the signature stroke; hand-authored rect on the
+    # right-hand rule above (SIGNATURE OF APPELLANT OR ATTORNEY), right of
+    # the printed arrowhead; verified with `sc form preview app003`.
+    rect: [354, 90, 576, 118]
+    doc: "SIGNATURE OF APPELLANT OR ATTORNEY: reserved for the signer; never machine-filled"
+    default: ""
+    esign: {type: signature, party: filer}
+
+checkboxes:
+  # Radio groups on this blank reuse one field name across separate widgets
+  # with different on-states (RecordMethod /1../4, PayNoPay, Rule1,
+  # WithoutorWith split across pages 1 and 2, Transcriptorstatement,
+  # DepositWaiver, AgreedStmt, SettledStmt). Each widget has its own
+  # qualified path, so every box maps by name.
+  # -- Page 1, item 1: record of the documents filed (check ONE of a-d) ----------
+  item1a_clerks_transcript:
+    map: "APP-003[0].Page1[0].List1[0].LI1[0].RecordMethod[0]"
+    on_value: "/1"
+    doc: "Item 1a: a clerk's transcript under rule 8.122 (then check 1a(1) or 1a(2) and complete item 4)"
+  item1a1_pay_myself:
+    map: "APP-003[0].Page1[0].List1[0].LI1[0].List1[0].LI1[0].PayNoPay[0]"
+    on_value: "/1"
+    doc: "Item 1a(1): I will pay the superior court clerk for this transcript myself on receiving the clerk's estimate"
+  item1a2_no_cost:
+    map: "APP-003[0].Page1[0].List1[0].LI1[0].List2[0].PayNoPay[0]"
+    on_value: "/2"
+    doc: "Item 1a(2): I request the clerk's transcript at no cost because I cannot afford it (then check (a) or (b))"
+  item1a2a_fee_waiver_order:
+    map: "APP-003[0].Page1[0].List1[0].LI1[0].List2[0].LI1[0].Rule1[0]"
+    on_value: "/1"
+    doc: "Item 1a(2)(a): submitted an order granting a waiver of court fees and costs under rules 3.50-3.58"
+  item1a2b_fee_waiver_application:
+    map: "APP-003[0].Page1[0].List1[0].LI1[0].List2[0].LI2[0].Rule1[0]"
+    on_value: "/2"
+    doc: "Item 1a(2)(b): submitted an application for a waiver of court fees and costs (form FW-001)"
+  item1b_appendix:
+    map: "APP-003[0].Page1[0].List1[0].LI2[0].RecordMethod[0]"
+    on_value: "/2"
+    doc: "Item 1b: an appendix under rule 8.124"
+  item1c_original_file:
+    map: "APP-003[0].Page1[0].List1[0].LI3[0].RecordMethod[0]"
+    on_value: "/3"
+    doc: "Item 1c: the original superior court file under rule 8.128 (First, Third and Fourth Appellate Districts only, by stipulation of all parties; attach the stipulation)"
+  item1d_agreed_statement:
+    map: "APP-003[0].Page1[0].List1[0].LI4[0].RecordMethod[0]"
+    on_value: "/4"
+    doc: "Item 1d: an agreed statement under rule 8.134 (then complete item 2b(2))"
+  # -- Items 2a (page 1) and 2b (page 2): record of oral proceedings (check ONE) --
+  item2a_without_oral_record:
+    map: "APP-003[0].Page1[0].List2[0].LI1[0].WithoutorWith[0]"
+    on_value: "/1"
+    doc: "Item 2a: WITHOUT a record of the oral proceedings in the superior court"
+  item2b_with_oral_record:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].WithoutorWith[0]"
+    on_value: "/2"
+    doc: "Item 2b: WITH the following record of the oral proceedings (then check (1), (2) or (3))"
+  item2b1_reporters_transcript:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List1[0].Transcriptorstatement[0]"
+    on_value: "/1"
+    doc: "Item 2b(1): a reporter's transcript under rule 8.130 (complete item 5; check all of (a)-(d) that apply)"
+  item2b1a_deposit:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List1[0].LI1[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 2b(1)(a): deposited the approximate cost of the transcript with the superior court clerk with this notice (rule 8.130(b)(1))"
+  item2b1b_trf_application:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List1[0].LI2[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 2b(1)(b): attached a copy of a Transcript Reimbursement Fund application (rule 8.130(c)(1))"
+  item2b1c_reporter_waiver:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List1[0].LI3[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 2b(1)(c): attached the reporter's written waiver of a deposit (rule 8.130(b)(3)(A)); then check (i) or (ii)"
+  item2b1c_i_all_proceedings:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List1[0].LI3[0].List1[0].LI1[0].DepositWaiver[0]"
+    on_value: "/1"
+    doc: "Item 2b(1)(c)(i): the waiver covers all of the designated proceedings"
+  item2b1c_ii_part_proceedings:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List1[0].LI3[0].List1[0].LI2[0].DepositWaiver[0]"
+    on_value: "/2"
+    doc: "Item 2b(1)(c)(ii): the waiver covers part of the designated proceedings"
+  item2b1d_certified_transcript:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List1[0].LI4[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 2b(1)(d): attached a certified transcript under rule 8.130(b)(3)(C)"
+  item2b2_agreed_statement:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List2[0].Transcriptorstatement[0]"
+    on_value: "/2"
+    doc: "Item 2b(2): an agreed statement (then check (a) or (b))"
+  item2b2a_statement_attached:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List2[0].LI1[0].AgreedStmt[0]"
+    on_value: "/1"
+    doc: "Item 2b(2)(a): I have attached an agreed statement to this notice"
+  item2b2b_stipulated_to_agree:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List2[0].LI2[0].AgreedStmt[0]"
+    on_value: "/2"
+    doc: "Item 2b(2)(b): all parties have stipulated in writing to try to agree on a statement (attach the stipulation)"
+  item2b3_settled_statement:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List3[0].Transcriptorstatement[0]"
+    on_value: "/3"
+    doc: "Item 2b(3): a settled statement under rule 8.137 (then check (a), (b) or (c) and complete item 6)"
+  item2b3a_not_reported:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List3[0].LI1[0].SettledStmt[0]"
+    on_value: "/1"
+    doc: "Item 2b(3)(a): the oral proceedings were not reported by a court reporter"
+  item2b3b_reported_fee_waiver:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List3[0].LI2[0].SettledStmt[0]"
+    on_value: "/2"
+    doc: "Item 2b(3)(b): the oral proceedings were reported, but I have an order waiving fees and costs"
+  item2b3c_other_reasons:
+    map: "APP-003[0].Page2[0].List2[0].LI1[0].List3[0].LI3[0].SettledStmt[0]"
+    on_value: "/3"
+    doc: "Item 2b(3)(c): asking to use a settled statement for other reasons (the rule 8.137(b) motion, form APP-025, must be served and filed with this form)"
+  # -- Page 2, item 3 ---------------------------------------------------------------
+  item3_admin_record:
+    map: "APP-003[0].Page2[0].List3[0].LI1[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 3: request that the clerk transmit the record of an administrative proceeding under rule 8.123 (fill the admin_* table)"
+  # -- Page 3, items 4b, 4c, 5a ---------------------------------------------------
+  item4b_additional_documents:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 4b: request that the clerk include the additional documents listed in rows (8)-(11)"
+  item4b_see_attachment:
+    map: "APP-003[0].Page3[0].List4[0].li4b[0].LI4B[0].tblOF[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 4b: 'See additional pages': more documents are listed on pages labeled 'Attachment 4b', starting with number (12)"
+  item4c_exhibits:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Item 4c: request that the clerk include the exhibits listed in rows (1)-(4)"
+  item4c_see_attachment:
+    map: "APP-003[0].Page3[0].List4[0].li4c[0].LI4C[0].exhTblOf[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Item 4c: 'See additional pages': more exhibits are listed on pages labeled 'Attachment 4c', starting with number (5)"
+  # Item 5a widget names are scrambled (Format1 /2, Format_cb /1, Format /3);
+  # positions verified by fill: top box is (1), middle (2), bottom (3).
+  item5a1_electronic:
+    map: "APP-003[0].Page3[0].List5[0].li5a[0].List5A[0].li5a1[0].Format1[0]"
+    on_value: "/2"
+    doc: "Item 5a(1): my copy of the reporter's transcript in electronic format"
+  item5a2_paper:
+    map: "APP-003[0].Page3[0].List5[0].li5a[0].List5A[0].li5a2[0].Format_cb[0]"
+    on_value: "/1"
+    doc: "Item 5a(2): my copy of the reporter's transcript in paper format"
+  item5a3_electronic_and_paper:
+    map: "APP-003[0].Page3[0].List5[0].li5a[0].List5A[0].li5a3[0].Format[0]"
+    on_value: "/3"
+    doc: "Item 5a(3): my copy in electronic format and a second copy in paper format"
+  # -- Page 4, item 5b: 'Prev. prepared?' column, one Yes/No pair per row ------
+  rt_prepared_yes_1:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b1[0].Prepared1[0]"
+    on_value: "/1"
+    doc: "Item 5b(1), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  rt_prepared_no_1:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b1[0].Prepared1[1]"
+    on_value: "/2"
+    doc: "Item 5b(1), 'Prev. prepared?': No"
+  rt_prepared_yes_2:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b2[0].Prepared2[0]"
+    on_value: "/1"
+    doc: "Item 5b(2), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  rt_prepared_no_2:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b2[0].Prepared2[1]"
+    on_value: "/2"
+    doc: "Item 5b(2), 'Prev. prepared?': No"
+  rt_prepared_yes_3:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b3[0].Prepared3[0]"
+    on_value: "/1"
+    doc: "Item 5b(3), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  rt_prepared_no_3:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b3[0].Prepared3[1]"
+    on_value: "/2"
+    doc: "Item 5b(3), 'Prev. prepared?': No"
+  rt_prepared_yes_4:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b4[0].Prepared4[0]"
+    on_value: "/1"
+    doc: "Item 5b(4), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  rt_prepared_no_4:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].li5b4[0].Prepared4[1]"
+    on_value: "/2"
+    doc: "Item 5b(4), 'Prev. prepared?': No"
+  item5b_see_attachment:
+    map: "APP-003[0].Page4[0].List5[0].li5b[0].List5b[0].procTblOF[0].CheckBox61[0]"
+    on_value: "/1"
+    doc: "Item 5b: 'See additional pages': more proceedings are listed on pages labeled 'Attachment 5b', starting with number (5)"
+  # -- Page 4, item 6: 'Prev. prepared?' column, one Yes/No pair per row ------
+  #    The item 6 widgets are named Prepared5..8 for rows (1)..(4).
+  ss_prepared_yes_1:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li6a[0].Prepared5[0]"
+    on_value: "/1"
+    doc: "Item 6(1), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  ss_prepared_no_1:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li6a[0].Prepared5[1]"
+    on_value: "/2"
+    doc: "Item 6(1), 'Prev. prepared?': No"
+  ss_prepared_yes_2:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li62[0].Prepared6[0]"
+    on_value: "/1"
+    doc: "Item 6(2), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  ss_prepared_no_2:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li62[0].Prepared6[1]"
+    on_value: "/2"
+    doc: "Item 6(2), 'Prev. prepared?': No"
+  ss_prepared_yes_3:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li63[0].Prepared7[0]"
+    on_value: "/1"
+    doc: "Item 6(3), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  ss_prepared_no_3:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li63[0].Prepared7[1]"
+    on_value: "/2"
+    doc: "Item 6(3), 'Prev. prepared?': No"
+  ss_prepared_yes_4:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li64[0].Prepared8[0]"
+    on_value: "/1"
+    doc: "Item 6(4), 'Prev. prepared?': Yes: a certified transcript of this proceeding was previously prepared"
+  ss_prepared_no_4:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].li64[0].Prepared8[1]"
+    on_value: "/2"
+    doc: "Item 6(4), 'Prev. prepared?': No"
+  item6_see_attachment:
+    map: "APP-003[0].Page4[0].List6[0].LI1[0].List6Table[0].procTblOF[0].CheckBox2[0]"
+    on_value: "/1"
+    # The widget sits 5.6pt BELOW the printed box (widget y 487-496 from the
+    # top; printed box 481-490). Hand rect on the printed box, in PDF points;
+    # the map stays for the revision-drift check.
+    page: 4
+    rect: [70.5, 301.8, 79.5, 310.8]
+    doc: "Item 6: 'See additional pages': more proceedings are listed on pages labeled 'Attachment 6', starting with number (5)"
+  # -- Page 4, item 7 ---------------------------------------------------------------
+  item7a_include_all_testimony:
+    map: "APP-003[0].Page4[0].List7[0].LI1[0].TestIncluded[0]"
+    on_value: "/1"
+    doc: "Item 7a: the proceedings designated in 5b or 6 'include' all of the testimony in the superior court"
+  item7a_do_not_include_all_testimony:
+    map: "APP-003[0].Page4[0].List7[0].LI1[0].TestIncluded[1]"
+    on_value: "/2"
+    doc: "Item 7a: the designated proceedings 'do not include' all of the testimony (then state the points on appeal in 7b)"
+  item7b_points_below:
+    map: "APP-003[0].Page4[0].List7[0].LI2[0].Points[0]"
+    on_value: "/1"
+    doc: "Item 7b: points are set forth 'Below' (in points_on_appeal)"
+  item7b_points_attachment:
+    map: "APP-003[0].Page4[0].List7[0].LI2[0].Points[1]"
+    on_value: "/2"
+    doc: "Item 7b: points are set forth 'On a separate page labeled Attachment 7'"
+
+agent_guide: |
+  APP-003 is the appellant's notice designating the record on appeal in
+  an unlimited civil case (family law included). It is filed in the
+  SUPERIOR court, not the Court of Appeal (printed notice on page 1),
+  after or with the notice of appeal; the form itself directs the filer
+  to read form APP-001-INFO (Information on Appeal Procedures for
+  Unlimited Civil Cases) first, and that sheet, not this guide, is the
+  source for the filing deadline. Rules cited on the form's face: Cal.
+  Rules of Court, rules 3.50-3.58, 8.121-8.124, 8.128, 8.130, 8.134,
+  8.137. All four pages are filed.
+
+  CAPTION. The attorney/party block, the superior court block, the
+  parties and the superior court case number come from the caption
+  front matter (auto bindings); pages 2-4 echo the short title
+  (case_name_p2..4) and case number. Supply appeal_filed_date (the date
+  the notice of appeal was filed). appellate_case_number stays blank
+  until the Court of Appeal has assigned a number (the box says "if
+  known"). The form has no appellate district or division box.
+
+  ITEM 1, documents (check exactly one of item1a_clerks_transcript,
+  item1b_appendix, item1c_original_file, item1d_agreed_statement):
+  - 1a clerk's transcript (rule 8.122): also check item1a1_pay_myself
+    OR item1a2_no_cost; with 1a(2) also check
+    item1a2a_fee_waiver_order (an order already granted) or
+    item1a2b_fee_waiver_application (an FW-001 filed with this notice).
+    Then complete item 4.
+  - 1b appendix (rule 8.124): the parties prepare it themselves; item 4
+    stays blank.
+  - 1c original superior court file (rule 8.128): only in the First,
+    Third and Fourth Appellate Districts and only on stipulation of all
+    parties, a copy of which is attached.
+  - 1d agreed statement (rule 8.134): complete item 2b(2) as well.
+
+  ITEM 2, oral proceedings (check exactly one of
+  item2a_without_oral_record on page 1, item2b_with_oral_record on
+  page 2). With 2b, check one of:
+  - item2b1_reporters_transcript (rule 8.130), plus every box of
+    (a)-(d) that applies: item2b1a_deposit, item2b1b_trf_application,
+    item2b1c_reporter_waiver (with item2b1c_i_all_proceedings or
+    item2b1c_ii_part_proceedings), item2b1d_certified_transcript. Then
+    complete item 5 (5a format and the 5b table).
+  - item2b2_agreed_statement, plus item2b2a_statement_attached or
+    item2b2b_stipulated_to_agree (the form recites that within 40 days
+    after filing the notice of appeal the appellant must then file the
+    agreed statement, or a notice that the parties could not agree
+    together with a new notice designating the record).
+  - item2b3_settled_statement (rule 8.137), plus one of
+    item2b3a_not_reported, item2b3b_reported_fee_waiver,
+    item2b3c_other_reasons (a rule 8.137(b) motion, form APP-025, is
+    served and filed with this form). Then complete item 6.
+
+  ITEM 3 (item3_admin_record): only when an administrative record was
+  admitted, refused or lodged in the superior court; five rows of
+  admin_title_N / admin_date_N.
+
+  ITEM 4, clerk's transcript (only with 1a):
+  - 4a: the seven required documents are printed on the form; supply
+    only their filing dates (or, if unavailable, the date signed) in
+    req_doc_date_1_notice_of_appeal, _2_notice_designating_record
+    (this document's own filing date), _3_judgment_or_order,
+    _4_notice_of_entry, _5_posttrial_motion_notice,
+    _6_posttrial_ruling, _7_register_of_actions. Rows marked "(if
+    any)" stay blank when there is no such document.
+  - 4b: check item4b_additional_documents and list up to four
+    documents in doc_title_8..11 / doc_date_8..11 (the printed rows
+    are numbered (8)-(11)). More than four: check
+    item4b_see_attachment and list the rest on a separate page
+    labeled "Attachment 4b", starting with number (12). The engine
+    does not generate that page.
+  - 4c: check item4c_exhibits and list up to four exhibits in
+    exhibit_number_N / exhibit_desc_N / exhibit_admitted_N ("Yes" or
+    "No"). More: item4c_see_attachment and an "Attachment 4c"
+    starting with number (5). The form notes that a party holding a
+    designated exhibit the court returned must deliver it to the
+    superior court clerk within 10 days after service of this notice
+    (rule 8.122(a)(3)).
+
+  ITEM 5, reporter's transcript (only with 2b(1)): check exactly one
+  of item5a1_electronic, item5a2_paper, item5a3_electronic_and_paper;
+  then one 5b row per proceeding: rt_date_N, rt_dept_N,
+  rt_full_partial_N ("Full" or "Partial"), rt_desc_N, rt_reporter_N
+  (if known), and exactly one of rt_prepared_yes_N / rt_prepared_no_N
+  (was a certified transcript of that proceeding previously
+  prepared?). More than four: item5b_see_attachment and an
+  "Attachment 5b" starting with number (5).
+
+  ITEM 6, settled statement (only with 2b(3)): the same table under
+  the ss_ prefix (ss_date_N ... ss_prepared_yes_N / ss_prepared_no_N);
+  overflow is item6_see_attachment and an "Attachment 6".
+
+  ITEM 7 (with item 5 or 6): check item7a_include_all_testimony or
+  item7a_do_not_include_all_testimony. Only with "do not include":
+  state the points to be raised on appeal in points_on_appeal and
+  check item7b_points_below, or check item7b_points_attachment and
+  put them on a separate page labeled "Attachment 7". The form warns
+  (rules 8.130(a)(2), 8.137(d)(1)) that the appeal is then limited to
+  those points unless the Court of Appeal permits otherwise, so this
+  text is the human's to write and approve.
+
+  TABLE CELLS ARE SMALL. The Date and Department columns of items 5b
+  and 6 are under an inch wide: write dates as m/d/yyyy and
+  departments as a number. Description cells hold two short lines.
+  Look at the fill; a cell that warns "overflows its box" belongs on
+  the attachment page instead.
+
+  ALWAYS left blank: sig_date and signature (e-sign areas for the
+  filer). print_name is typed from the caption's filer name. Which
+  record to designate, which proceedings and documents to list and
+  the points on appeal are decisions for the appellant; never check
+  an item 1, 2 or 7 box on inference.

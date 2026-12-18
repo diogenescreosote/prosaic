@@ -1,0 +1,357 @@
+# APP-008 — Certificate of Interested Entities or Persons
+# (Judicial Council of California)
+#
+# One page, filed in the COURT OF APPEAL ("TO BE FILED IN THE COURT OF
+# APPEAL" is printed across the top): an appellate caption (district,
+# division, both case numbers, attorney/party block, appellant and
+# respondent names), an INITIAL / SUPPLEMENTAL choice, item 1 (the
+# party the certificate is for), item 2 (none, or up to five listed
+# entities or persons with the nature of each interest), and one
+# signature block. LiveCycle (XFA) form; every widget below was
+# matched to the printed form by position on a rasterized fill.
+#
+# NAMES THAT LIE on this blank:
+#   - InitSupp[0] is the RIGHT-hand box (SUPPLEMENTAL, on-state /1)
+#     and InitSupp[1] the LEFT-hand box (INITIAL, on-state /2) --- the
+#     index order is the reverse of the reading order.
+#   - Page1.Filed[0] is the (TYPE OR PRINT NAME) line under the
+#     signature block, not a filing date.
+#   - The two item-2 boxes share the leaf name IntPerson[0] under
+#     different parents (LI1 = 2.a, /1; LI2 = 2.b, /2).
+
+form: app008
+title: Certificate of Interested Entities or Persons
+domain: ca/appellate
+revision: "2017-01"           # footer: "APP-008 [Rev. January 1, 2017]"
+source_url: https://courts.ca.gov/documents/app008.pdf
+blank: app008.pdf
+technology: overlay
+
+# One signer: the appellant (or other certifying party) or the
+# attorney.
+esign_parties: [filer]
+
+fields:
+  # -- Caption: the Court of Appeal ---------------------------------------------
+  # No front-matter key carries the appellate district, division or
+  # Court of Appeal number, so these have no auto binding.
+  app008_appellate_district:
+    map: "APP-008[0].Page1[0].Header[0].AppCrtInfo[0].District[0]"
+    page: 1
+    doc: >-
+      'COURT OF APPEAL ___ APPELLATE DISTRICT' --- the district
+      ordinal as it reads before the printed words (e.g. "FIRST");
+      the short blank between COURT OF APPEAL and APPELLATE DISTRICT
+    default: ""
+    align: center
+    example: "FIRST"
+  app008_division:
+    map: "APP-008[0].Page1[0].Header[0].AppCrtInfo[0].Division[0]"
+    page: 1
+    doc: >-
+      'DIVISION ___' --- the division, after the printed word (e.g.
+      "TWO"); blank for a district without divisions or before one is
+      assigned
+    default: ""
+    align: left
+    example: "TWO"
+  app008_appellate_case_number:
+    map: "APP-008[0].Page1[0].Header[0].captionSub[0].AppCaseNumber[0].AppCaseNumber[0]"
+    page: 1
+    doc: "COURT OF APPEAL CASE NUMBER (blank if none has been assigned yet)"
+    default: ""
+  case_number:
+    map: "APP-008[0].Page1[0].Header[0].captionSub[0].CaseNumber[0].CaseNumber[0]"
+    page: 1
+    doc: "SUPERIOR COURT CASE NUMBER"
+    auto: case_number
+
+  # -- Caption: granular attorney/party block --------------------------------------
+  atty_name:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].Name[0]"
+    page: 1
+    doc: "NAME (attorney, or the party without attorney)"
+    auto: filer_name_bare
+  atty_bar_no:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].AttyBarNo[0]"
+    page: 1
+    doc: "STATE BAR NUMBER (a self-represented filer has none; drawn only when filer_bar_number is set)"
+    auto: filer_bar_number
+  atty_firm:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].AttyFirm[0]"
+    page: 1
+    doc: "FIRM NAME"
+    auto: filer_firm
+  atty_street:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].Street[0]"
+    page: 1
+    doc: "STREET ADDRESS"
+    auto: filer_street
+  atty_city:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].City[0]"
+    page: 1
+    doc: "CITY"
+    auto: filer_city
+  atty_state:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].State[0]"
+    page: 1
+    doc: "STATE"
+    auto: filer_state
+    example: "CA"
+  atty_zip:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].Zip[0]"
+    page: 1
+    doc: "ZIP CODE"
+    auto: filer_zip
+  phone:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].Phone[0]"
+    page: 1
+    doc: "TELEPHONE NO."
+    auto: phone
+  fax:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].Fax[0]"
+    page: 1
+    doc: "FAX NO."
+    auto: fax
+  email:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].Email[0]"
+    page: 1
+    doc: "E-MAIL ADDRESS"
+    auto: email
+  attorney_for:
+    map: "APP-008[0].Page1[0].Header[0].AttyInfo[0].AttyFor[0]"
+    page: 1
+    doc: "ATTORNEY FOR (name) --- or the filer's own role if self-represented"
+    auto: attorney_for
+
+  # -- Caption: the parties in their APPELLATE positions ------------------------------
+  # Deliberately no auto binding: `petitioner`/`respondent` front
+  # matter names the trial-court positions, and the appellant is
+  # whichever of them appealed.
+  app008_appellant:
+    map: "APP-008[0].Page1[0].Header[0].TitlePartyName[0].Appellant[0]"
+    page: 1
+    doc: >-
+      APPELLANT/PETITIONER --- the party who appealed (or who
+      petitions for the writ), whatever that party was called in the
+      superior court
+    default: ""
+    fit: shrink_wrap
+  app008_respondent:
+    map: "APP-008[0].Page1[0].Header[0].TitlePartyName[0].Respondent[0]"
+    page: 1
+    doc: >-
+      RESPONDENT/REAL PARTY IN INTEREST --- the party opposing the
+      appeal (in a writ proceeding, the respondent court and/or the
+      real party in interest)
+    default: ""
+    fit: shrink_wrap
+
+  # -- Item 1 ---------------------------------------------------------------------------
+  app008_submitted_for:
+    map: "APP-008[0].Page1[0].List1[0].LI1[0].SubmitForName[0]"
+    page: 1
+    doc: "Item 1: 'This form is being submitted on behalf of the following party (name)'"
+    default: ""
+    align: left
+
+  # -- Item 2.b: the listed entities or persons (rows (1)-(5)) ----------------------------
+  app008_entity1_name:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI1[0].IntPersName1[0]"
+    page: 1
+    doc: "Item 2.b row (1): Full name of interested entity or person"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity1_interest:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI1[0].Interest1[0]"
+    page: 1
+    doc: "Item 2.b row (1): Nature of interest (Explain)"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity2_name:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI2[0].IntPersName2[0]"
+    page: 1
+    doc: "Item 2.b row (2): Full name of interested entity or person"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity2_interest:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI2[0].Interest2[0]"
+    page: 1
+    doc: "Item 2.b row (2): Nature of interest (Explain)"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity3_name:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI3[0].IntPersName3[0]"
+    page: 1
+    doc: "Item 2.b row (3): Full name of interested entity or person"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity3_interest:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI3[0].Interest3[0]"
+    page: 1
+    doc: "Item 2.b row (3): Nature of interest (Explain)"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity4_name:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI4[0].IntPersName4[0]"
+    page: 1
+    doc: "Item 2.b row (4): Full name of interested entity or person"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity4_interest:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI4[0].Interest4[0]"
+    page: 1
+    doc: "Item 2.b row (4): Nature of interest (Explain)"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity5_name:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI5[0].IntPersName5[0]"
+    page: 1
+    doc: "Item 2.b row (5): Full name of interested entity or person"
+    default: ""
+    align: left
+    size_group: entities
+  app008_entity5_interest:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].LI5[0].Interest5[0]"
+    page: 1
+    doc: "Item 2.b row (5): Nature of interest (Explain)"
+    default: ""
+    align: left
+    size_group: entities
+
+  # -- Signature block ----------------------------------------------------------------------
+  sig_date:
+    map: "APP-008[0].Page1[0].SigDate[0]"
+    page: 1
+    doc: "Date beside the signature --- LEAVE BLANK for signing time"
+    default: ""
+    esign: {type: date, party: filer}
+  print_name:
+    # The widget is named Filed[0]; it is the printed-name line.
+    map: "APP-008[0].Page1[0].Filed[0]"
+    page: 1
+    doc: "(TYPE OR PRINT NAME) --- the appellant or attorney who signs"
+    auto: filer_name_bare
+  signature:
+    page: 1
+    # No widget exists for the signature stroke; hand-authored rect on
+    # the rule above (SIGNATURE OF APPELLANT OR ATTORNEY), right of
+    # the printed arrow, verified with `sc form preview app008`.
+    rect: [333, 88, 556, 112]
+    doc: "SIGNATURE OF APPELLANT OR ATTORNEY --- reserved; never machine-filled"
+    default: ""
+    esign: {type: signature, party: filer}
+
+checkboxes:
+  # '(Check one)'. Index order is the reverse of reading order:
+  # InitSupp[1] is the LEFT box.
+  initial_certificate:
+    map: "APP-008[0].Page1[0].Header[0].FormTitle[0].InitSupp[1]"
+    on_value: "/2"
+    doc: "Title (Check one): INITIAL CERTIFICATE (left box; widget InitSupp[1], on-state /2)"
+  supplemental_certificate:
+    map: "APP-008[0].Page1[0].Header[0].FormTitle[0].InitSupp[0]"
+    on_value: "/1"
+    doc: "Title (Check one): SUPPLEMENTAL CERTIFICATE (right box; widget InitSupp[0], on-state /1)"
+  no_interested_entities:
+    map: "APP-008[0].Page1[0].List2[0].LI1[0].IntPerson[0]"
+    on_value: "/1"
+    doc: "Item 2.a: There are no interested entities or persons that must be listed in this certificate under rule 8.208"
+  interested_entities_listed:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].IntPerson[0]"
+    on_value: "/2"
+    doc: "Item 2.b: Interested entities or persons required to be listed under rule 8.208 are as follows (then fill rows (1)-(5))"
+  continued_on_attachment_2:
+    map: "APP-008[0].Page1[0].List2[0].LI2[0].List1[0].AddlPersonsAtt[0]"
+    on_value: "/1"
+    doc: "Item 2.b: Continued on attachment 2 (more than five entities or persons)"
+
+checkbox_groups:
+  - boxes: [initial_certificate, supplemental_certificate]
+    require: at_most_one
+  - boxes: [no_interested_entities, interested_entities_listed]
+    require: at_most_one
+
+# Static gray under-rectangle at the page foot where the privacy
+# banner's widget sat --- page content the flatten cannot remove;
+# painted over (same LiveCycle-era quirk as MC-040).
+whiteouts:
+  - page: 1
+    rect: [35, 10, 249, 36]
+
+agent_guide: |
+  APP-008 is the Certificate of Interested Entities or Persons (Cal.
+  Rules of Court, rules 8.208 and 8.488, both printed on the form). It
+  is FILED IN THE COURT OF APPEAL, not the superior court. Per the
+  form's own notice box, use it:
+
+    - as the INITIAL certificate in an appeal, when you file your
+      brief or a prebriefing motion, application, or opposition to
+      such a motion or application in the Court of Appeal;
+    - when you file a petition for an extraordinary writ;
+    - as a SUPPLEMENTAL certificate when you learn of changed or
+      additional information that must be disclosed.
+
+  The notice box says to read rules 8.208 and 8.488 before completing
+  it. Whether a given proceeding requires a certificate at all, and
+  who counts as an interested entity or person, is answered from
+  those rules' text, not from this guide.
+
+  Caption. The attorney/party block and the SUPERIOR COURT CASE
+  NUMBER resolve from standard front matter. Everything appellate has
+  no front-matter source and is supplied in the forms block:
+  app008_appellate_district (the ordinal before "APPELLATE DISTRICT",
+  e.g. "FIRST"), app008_division (after "DIVISION"; blank if none),
+  app008_appellate_case_number (blank until the Court of Appeal
+  assigns one), and app008_appellant / app008_respondent --- the
+  parties in their APPELLATE positions, which are not necessarily the
+  trial court's petitioner and respondent, so they are never auto-
+  filled. print_name defaults to the filer's name.
+  attorney_for follows filer_role, which is usually written for the
+  trial court ("Respondent, In Pro Per"); set forms.app008.attorney_for
+  when the appellate designation should read differently.
+
+      forms:
+        app008:
+          initial_certificate: true
+          app008_appellate_district: "FIRST"
+          app008_division: "TWO"
+          app008_appellate_case_number: "A000000"
+          app008_appellant: "JANE ROE"
+          app008_respondent: "JOHN SMITH"
+          app008_submitted_for: "Appellant Jane Roe"
+          no_interested_entities: true
+
+  Check exactly one of initial_certificate / supplemental_certificate
+  and exactly one of no_interested_entities (item 2.a) /
+  interested_entities_listed (item 2.b); the engine refuses both of a
+  pair.
+
+  Item 1 (app008_submitted_for): the party on whose behalf the
+  certificate is submitted.
+  Item 2.a: nothing to list. Leave every row blank.
+  Item 2.b: one row per entity or person, app008_entityN_name (full
+  name) and app008_entityN_interest (nature of the interest,
+  explained), N = 1..5. The rows share one type size. More than five:
+  check continued_on_attachment_2 and attach the rest as
+  "Attachment 2" (the engine does not generate that attachment).
+
+  The certification printed above the signature defines what is being
+  certified: persons or entities (corporations, partnerships, firms,
+  or any other association, NOT government entities or their
+  agencies) with either an ownership interest of 10 percent or more
+  in the party if it is an entity, or a financial or other interest
+  in the outcome that the justices should consider in determining
+  whether to disqualify themselves, as defined in rule 8.208(e)(2).
+  Which box is true is the signer's certification; a human decides it.
+
+  ALWAYS left blank: sig_date and the signature (the appellant or
+  attorney signs).

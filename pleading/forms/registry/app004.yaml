@@ -1,0 +1,1253 @@
+# APP-004 --- Civil Case Information Statement (Appellate) (Judicial
+# Council of California)
+#
+# Four pages, all filed: page 1 is the caption plus Part I items 1-3
+# (appealability, timeliness, stays); page 2 is Part I items 4-5
+# (appellate case history, service on public officers) and Part II
+# (nature of action, calendar preference); page 3 is Part III (four
+# party/attorney blocks) and the filer's signature; page 4 is the
+# form's own Proof of Service (mail, personal delivery or electronic).
+#
+# LiveCycle (XFA) blank. Widget names are mostly generic (FillText,
+# CheckBox) and several lie: the item-4 yes/no pair is named
+# ServiceReq, the item-3 pair RelatedBankruptcy also covers "other
+# stay", item 1.a's eighth box is CheckBox35, and the four Part III
+# blocks are PartyAttyInfo1, PartyAttyInfo2, PartyAttyInfo and
+# PartyAttyInfo_sf from top to bottom. Every mapping below was matched
+# to the printed form by position and verified by a fill of each
+# field's own name. Yes/no pairs share one field name across two
+# widgets with on-states /1 and /2; the fourteen item-5 statute boxes
+# are one field (CheckBox50) with on-states /1 to /14.
+
+form: app004
+title: Civil Case Information Statement (Appellate)
+domain: ca/appellate
+revision: "2025-01"           # footer: "APP-004 [Rev. January 1, 2025]"
+source_url: https://courts.ca.gov/documents/app004.pdf
+blank: app004.pdf
+technology: overlay
+
+# Interactive-use chrome stripped from filing copies: the page-4
+# privacy banner and Print/Save/Clear buttons. The page-1 footer link
+# (CourtLink, "www.courts.ca.gov") is a label the printed form keeps.
+chrome_fields: ["Print[0]", "Save[0]", "Reset[0]", "Warning[0]"]
+
+# E-sign roles, in signing order: the appellant (or counsel) signs
+# page 3; the person who served the statement signs the page-4 proof
+# of service.
+esign_parties: [filer, server]
+
+fields:
+
+  # -- Page 1: Court of Appeal line and case numbers ---------------------
+  district:
+    map: "APP-004[0].Page1[0].P1Caption[0].AppCrtInfo[0].District[0]"
+    page: 1
+    doc: "Header: 'COURT OF APPEAL, ____ APPELLATE DISTRICT' --- the district as an ordinal word (FIRST ... SIXTH). No auto binding."
+    default: ""
+  division:
+    map: "APP-004[0].Page1[0].P1Caption[0].AppCrtInfo[0].Division[0]"
+    page: 1
+    doc: "Header: 'DIVISION ____' --- the division, once assigned (empty if not yet assigned or the district has no divisions). No auto binding."
+    default: ""
+  appellate_case_number:
+    map: "APP-004[0].Page1[0].P1Caption[0].CaptionSub[0].AppCaseNumber[0].AppCaseNumber[0]"
+    page: 1
+    doc: "COURT OF APPEAL CASE NUMBER (if known). No auto binding; repeated on pages 2-4 as appellate_case_number_p2/_p3/_p4."
+    default: ""
+  superior_court_case_number:
+    map: "APP-004[0].Page1[0].P1Caption[0].CaptionSub[0].CaseNumber[0].CaseNumber[0]"
+    page: 1
+    doc: "SUPERIOR COURT CASE NUMBER (the trial court's number)"
+    auto: case_number
+
+  # -- Page 1: attorney / self-represented party block -------------------
+  atty_name:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Name[0]"
+    page: 1
+    doc: "ATTORNEY OR PARTY WITHOUT ATTORNEY --- NAME"
+    auto: filer_name_bare
+  atty_bar_no:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyBarNo[0]"
+    page: 1
+    doc: "STATE BAR NUMBER (drawn only when filer_bar_number is set; a self-represented filer has none)"
+    auto: filer_bar_number
+  atty_firm:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyFirm[0]"
+    page: 1
+    doc: "FIRM NAME"
+    auto: filer_firm
+  atty_street:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Street[0]"
+    page: 1
+    doc: "STREET ADDRESS"
+    auto: filer_street
+  atty_city:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].City[0]"
+    page: 1
+    doc: "CITY"
+    auto: filer_city
+  atty_state:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].State[0]"
+    page: 1
+    doc: "STATE"
+    auto: filer_state
+  atty_zip:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Zip[0]"
+    page: 1
+    doc: "ZIP CODE"
+    auto: filer_zip
+  phone:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Phone[0]"
+    page: 1
+    doc: "TELEPHONE NO."
+    auto: phone
+  fax:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Fax[0]"
+    page: 1
+    doc: "FAX NO."
+    auto: fax
+  email:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].Email[0]"
+    page: 1
+    doc: "EMAIL ADDRESS"
+    auto: email
+  attorney_for:
+    map: "APP-004[0].Page1[0].P1Caption[0].AttyPartyInfo[0].AttyFor[0]"
+    page: 1
+    doc: "ATTORNEY FOR (name) --- or the filer's own role if self-represented"
+    auto: attorney_for
+
+  # -- Page 1: parties on appeal, trial court, judges --------------------
+  appellant:
+    map: "APP-004[0].Page1[0].P1Caption[0].TitlePartyName[0].Appellant[0]"
+    page: 1
+    doc: "APPELLANT --- the party who filed the notice of appeal. No auto binding: the appellant may be either trial-court party, so it is never guessed from petitioner/respondent."
+    default: ""
+  respondent:
+    map: "APP-004[0].Page1[0].P1Caption[0].TitlePartyName[0].Respondent[0]"
+    page: 1
+    doc: "RESPONDENT --- the party responding to the appeal (not necessarily the trial-court respondent). No auto binding."
+    default: ""
+  court_county:
+    map: "APP-004[0].Page1[0].P1Caption[0].CourtInfo[0].CrtCounty[0]"
+    page: 1
+    doc: "SUPERIOR COURT OF CALIFORNIA, COUNTY OF (the trial court)"
+    auto: court_county
+  court_street_address:
+    map: "APP-004[0].Page1[0].P1Caption[0].CourtInfo[0].CrtStreet[0]"
+    page: 1
+    doc: "Trial court STREET ADDRESS"
+    auto: court_street_address
+  court_mailing_address:
+    map: "APP-004[0].Page1[0].P1Caption[0].CourtInfo[0].CrtMailingAdd[0]"
+    page: 1
+    doc: "Trial court MAILING ADDRESS"
+    auto: court_mailing_address
+  court_city_zip:
+    map: "APP-004[0].Page1[0].P1Caption[0].CourtInfo[0].CrtCityZip[0]"
+    page: 1
+    doc: "Trial court CITY AND ZIP CODE"
+    auto: court_city_zip
+  court_branch:
+    map: "APP-004[0].Page1[0].P1Caption[0].CourtInfo[0].CrtBranch[0]"
+    page: 1
+    doc: "Trial court BRANCH NAME"
+    auto: court_branch
+  judges:
+    map: "APP-004[0].Page1[0].P1Caption[0].JudgesInCase[0].JudgesInCase[0]"
+    page: 1
+    doc: "JUDGES (all who participated in case) --- two-line box. Auto-binds the single assigned judge from front matter; override with the full list when more than one judicial officer participated."
+    auto: judge
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Page 1, Part I item 1: appealability ------------------------------
+  appeal_from_other_desc:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].FillText[0]"
+    page: 1
+    doc: "Part I item 1.a 'Other (describe and specify code section that authorizes this appeal)' (pair with appeal_from_other)"
+    default: ""
+  appealability_explanation:
+    map: "APP-004[0].Page1[0].Item1[0].ItembSub[0].FillText[0]"
+    page: 1
+    doc: "Part I item 1.b '(If no, please explain why the judgment is appealable)' --- one short line beside the No box (pair with disposes_all_no)"
+    default: ""
+
+  # -- Page 1, Part I item 2: timeliness of appeal -----------------------
+  judgment_entry_date:
+    map: "APP-004[0].Page1[0].List2[0].List2aSub[0].FillText[0]"
+    page: 1
+    rect: [277, 225, 440, 234]
+    doc: "Part I item 2.a: Date of entry of judgment or order appealed from"
+    default: ""
+    align: left
+  notice_of_entry_served_date:
+    map: "APP-004[0].Page1[0].List2[0].List2bSub[0].ServeDate[0]"
+    page: 1
+    doc: "Part I item 2.b: Date that notice of entry of judgment or a copy of the judgment was served by the clerk or by a party under California Rules of Court, rule 8.104"
+    default: ""
+  post_trial_motion_type:
+    map: "APP-004[0].Page1[0].List2[0].List2cSub[0].TextField[0]"
+    page: 1
+    doc: "Part I item 2.c '(If yes, please specify the type of motion)': new trial, judgment notwithstanding the verdict, reconsideration, or to vacate the judgment"
+    default: ""
+  new_trial_notice_date:
+    map: "APP-004[0].Page1[0].List2[0].List2cSub[0].FillText[0]"
+    page: 1
+    rect: [318, 150, 480, 159]
+    doc: "Part I item 2.c: Date notice of intention to move for new trial (if any) filed"
+    default: ""
+    align: left
+  motion_filed_date:
+    map: "APP-004[0].Page1[0].List2[0].List2cSub[0].FillText2[0]"
+    page: 1
+    doc: "Part I item 2.c: Date motion filed --- a 58 pt box hemmed in by the next label: write the date short (11/20/2026 or Nov. 20, 2026)"
+    default: ""
+  motion_denied_date:
+    map: "APP-004[0].Page1[0].List2[0].List2cSub[0].FillText3[0]"
+    page: 1
+    doc: "Part I item 2.c: Date motion denied --- a 61 pt box hemmed in by the next label: write the date short (11/20/2026 or Nov. 20, 2026)"
+    default: ""
+  denial_served_date:
+    map: "APP-004[0].Page1[0].List2[0].List2cSub[0].FillText4[0]"
+    page: 1
+    rect: [460, 135, 573, 144]
+    doc: "Part I item 2.c: Date denial served"
+    default: ""
+    align: left
+  notice_of_appeal_filed_date:
+    map: "APP-004[0].Page1[0].List2[0].List2dSub[0].FillText[0]"
+    page: 1
+    rect: [293, 120, 460, 130]
+    doc: "Part I item 2.d: 'Date notice of [appeal or cross-appeal] filed' (pair with notice_is_appeal or notice_is_cross_appeal)"
+    default: ""
+    align: left
+
+  # -- Page 2: caption echo ----------------------------------------------
+  appellate_case_title_p2:
+    map: "APP-004[0].Page2[0].PxCaption[0].AppCaseTitle[0]"
+    page: 2
+    doc: "Page-2 header: APPELLATE CASE TITLE. Auto-binds the short title (front matter short_title, else 'petitioner v. respondent')."
+    auto: short_title
+    fit: shrink_wrap
+  appellate_case_number_p2:
+    map: "APP-004[0].Page2[0].PxCaption[0].AppCaseNumber[0]"
+    page: 2
+    doc: "Page-2 header: APPELLATE COURT CASE NUMBER --- same value as appellate_case_number. No auto binding."
+    default: ""
+
+  # -- Page 2, Part I item 4: appellate case history ---------------------
+  related_appellate_court:
+    map: "APP-004[0].Page2[0].List4Sub[0].Item4Sub[0].FillText1[0]"
+    page: 2
+    doc: "Part I item 4 '(If yes, insert name of appellate court)' (pair with related_appeal_yes)"
+    default: ""
+  related_appellate_case_number:
+    map: "APP-004[0].Page2[0].List4Sub[0].Item4Sub[0].FillText2[0]"
+    page: 2
+    doc: "Part I item 4: Appellate court case no. of the related proceeding"
+    default: ""
+  related_case_title:
+    map: "APP-004[0].Page2[0].List4Sub[0].Item4Sub[0].FillText3[0]"
+    page: 2
+    doc: "Part I item 4: Title of case of the related proceeding"
+    default: ""
+  related_trial_court:
+    map: "APP-004[0].Page2[0].List4Sub[0].Item4Sub[0].FillText4[0]"
+    page: 2
+    doc: "Part I item 4: Name of trial court in the related proceeding"
+    default: ""
+  related_trial_case_number:
+    map: "APP-004[0].Page2[0].List4Sub[0].Item4Sub[0].FillText5[0]"
+    page: 2
+    doc: "Part I item 4: Trial court case no. of the related proceeding"
+    default: ""
+
+  # -- Page 2, Part I item 5: service requirements -----------------------
+  service_other_statute:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].FillText[0]"
+    page: 2
+    doc: "Part I item 5 'Other (specify statute)' (pair with service_other)"
+    default: ""
+
+  # -- Page 2, Part II: nature of action ---------------------------------
+  equitable_other_desc:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1d[0].List1d[0].Item1d2[0].FillText[0]"
+    page: 2
+    doc: "Part II item 1.d(2) 'Other (describe)' equitable action (pair with equitable_other)"
+    default: ""
+  real_property_other_desc:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1h[0].List1h[0].Item1h2[0].FillText[0]"
+    page: 2
+    doc: "Part II item 1.h(2) 'Other (describe)' real property rights (pair with real_property_other)"
+    default: ""
+  tort_other_desc:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1i[0].List1i[0].Item1i5[0].FillText[0]"
+    page: 2
+    doc: "Part II item 1.i(5) 'Other tort (describe)' (pair with tort_other)"
+    default: ""
+  writ_other_desc:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1k[0].List1k[0].Item1k4[0].FillText[0]"
+    page: 2
+    doc: "Part II item 1.k(4) 'Other (describe)' writ proceeding (pair with writ_other)"
+    default: ""
+  nature_other_desc:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1l[0].FillText[0]"
+    page: 2
+    doc: "Part II item 1.l 'Other action (describe)' (pair with nature_other)"
+    default: ""
+  calendar_preference_authority:
+    map: "APP-004[0].Page2[0].List2[0].li2[0].FillText[0]"
+    page: 2
+    doc: "Part II item 2 '(cite authority or explain)' --- the basis for calendar preference/priority; multiline box under the item (pair with calendar_preference)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Page 3: caption echo ----------------------------------------------
+  appellate_case_title_p3:
+    map: "APP-004[0].Page3[0].PxCaption[0].AppCaseTitle[0]"
+    page: 3
+    doc: "Page-3 header: APPELLATE CASE TITLE. Auto-binds the short title (front matter short_title, else 'petitioner v. respondent')."
+    auto: short_title
+    fit: shrink_wrap
+  appellate_case_number_p3:
+    map: "APP-004[0].Page3[0].PxCaption[0].AppCaseNumber[0]"
+    page: 3
+    doc: "Page-3 header: APPELLATE COURT CASE NUMBER --- same value as appellate_case_number. No auto binding."
+    default: ""
+
+  # -- Page 3, Part III: party 1 (the first block from the top) ----------
+  party1_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 1, left: Name of Party (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party1_appellate_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 1, left: free-text space after 'Appellate court designation:' --- normally blank; the Appellant/Respondent boxes below answer it. Use only for a designation the boxes lack (e.g. 'Cross-appellant')."
+    default: ""
+  party1_trial_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 1, left: free-text space after 'Trial court designation:' --- normally blank; the Plaintiff/Defendant/Other boxes below answer it."
+    default: ""
+  party1_trial_other_desc:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 1, left: 'Other (specify)' trial court designation, e.g. Petitioner or Respondent in a family law case (pair with party1_trial_other)"
+    default: ""
+  party1_attorney_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 1, right: Name of attorney (empty for a self-represented party)"
+    default: ""
+    size_group: party1
+  party1_bar_no:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 1, right: State Bar no. (empty for a self-represented party)"
+    default: ""
+    size_group: party1
+  party1_firm:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 1, right: Firm name (empty for a self-represented party)"
+    default: ""
+    size_group: party1
+  party1_mailing_address:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 1, right: Mailing address (two-line box) --- the attorney's, or the party's own if self-represented"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party1_phone:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].FillText5[0]"
+    page: 3
+    doc: "Part III block 1, right: Telephone no."
+    default: ""
+    size_group: party1
+  party1_fax:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].FillText6[0]"
+    page: 3
+    doc: "Part III block 1, right: Fax no."
+    default: ""
+    size_group: party1
+  party1_email:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].FillText7[0]"
+    page: 3
+    doc: "Part III block 1, right: Email address"
+    default: ""
+    size_group: party1
+
+  # -- Page 3, Part III: party 2 (the second block from the top) ---------
+  party2_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 2, left: Name of Party (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party2_appellate_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 2, left: free-text space after 'Appellate court designation:' --- normally blank; the Appellant/Respondent boxes below answer it. Use only for a designation the boxes lack (e.g. 'Cross-appellant')."
+    default: ""
+  party2_trial_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 2, left: free-text space after 'Trial court designation:' --- normally blank; the Plaintiff/Defendant/Other boxes below answer it."
+    default: ""
+  party2_trial_other_desc:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 2, left: 'Other (specify)' trial court designation, e.g. Petitioner or Respondent in a family law case (pair with party2_trial_other)"
+    default: ""
+  party2_attorney_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 2, right: Name of attorney (empty for a self-represented party)"
+    default: ""
+    size_group: party2
+  party2_bar_no:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 2, right: State Bar no. (empty for a self-represented party)"
+    default: ""
+    size_group: party2
+  party2_firm:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 2, right: Firm name (empty for a self-represented party)"
+    default: ""
+    size_group: party2
+  party2_mailing_address:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 2, right: Mailing address (two-line box) --- the attorney's, or the party's own if self-represented"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party2_phone:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].FillText5[0]"
+    page: 3
+    doc: "Part III block 2, right: Telephone no."
+    default: ""
+    size_group: party2
+  party2_fax:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].FillText6[0]"
+    page: 3
+    doc: "Part III block 2, right: Fax no."
+    default: ""
+    size_group: party2
+  party2_email:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].FillText7[0]"
+    page: 3
+    doc: "Part III block 2, right: Email address"
+    default: ""
+    size_group: party2
+
+  # -- Page 3, Part III: party 3 (the third block from the top) ----------
+  party3_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 3, left: Name of Party (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party3_appellate_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 3, left: free-text space after 'Appellate court designation:' --- normally blank; the Appellant/Respondent boxes below answer it. Use only for a designation the boxes lack (e.g. 'Cross-appellant')."
+    default: ""
+  party3_trial_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 3, left: free-text space after 'Trial court designation:' --- normally blank; the Plaintiff/Defendant/Other boxes below answer it."
+    default: ""
+  party3_trial_other_desc:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 3, left: 'Other (specify)' trial court designation, e.g. Petitioner or Respondent in a family law case (pair with party3_trial_other)"
+    default: ""
+  party3_attorney_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 3, right: Name of attorney (empty for a self-represented party)"
+    default: ""
+    size_group: party3
+  party3_bar_no:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 3, right: State Bar no. (empty for a self-represented party)"
+    default: ""
+    size_group: party3
+  party3_firm:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 3, right: Firm name (empty for a self-represented party)"
+    default: ""
+    size_group: party3
+  party3_mailing_address:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 3, right: Mailing address (two-line box) --- the attorney's, or the party's own if self-represented"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party3_phone:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].FillText5[0]"
+    page: 3
+    doc: "Part III block 3, right: Telephone no."
+    default: ""
+    size_group: party3
+  party3_fax:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].FillText6[0]"
+    page: 3
+    doc: "Part III block 3, right: Fax no."
+    default: ""
+    size_group: party3
+  party3_email:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].FillText7[0]"
+    page: 3
+    doc: "Part III block 3, right: Email address"
+    default: ""
+    size_group: party3
+
+  # -- Page 3, Part III: party 4 (the fourth block from the top) ---------
+  party4_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 4, left: Name of Party (two-line box)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party4_appellate_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 4, left: free-text space after 'Appellate court designation:' --- normally blank; the Appellant/Respondent boxes below answer it. Use only for a designation the boxes lack (e.g. 'Cross-appellant')."
+    default: ""
+  party4_trial_designation:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 4, left: free-text space after 'Trial court designation:' --- normally blank; the Plaintiff/Defendant/Other boxes below answer it."
+    default: ""
+  party4_trial_other_desc:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 4, left: 'Other (specify)' trial court designation, e.g. Petitioner or Respondent in a family law case (pair with party4_trial_other)"
+    default: ""
+  party4_attorney_name:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].FillText1[0]"
+    page: 3
+    doc: "Part III block 4, right: Name of attorney (empty for a self-represented party)"
+    default: ""
+    size_group: party4
+  party4_bar_no:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].FillText2[0]"
+    page: 3
+    doc: "Part III block 4, right: State Bar no. (empty for a self-represented party)"
+    default: ""
+    size_group: party4
+  party4_firm:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].FillText3[0]"
+    page: 3
+    doc: "Part III block 4, right: Firm name (empty for a self-represented party)"
+    default: ""
+    size_group: party4
+  party4_mailing_address:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].FillText4[0]"
+    page: 3
+    doc: "Part III block 4, right: Mailing address (two-line box) --- the attorney's, or the party's own if self-represented"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  party4_phone:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].FillText5[0]"
+    page: 3
+    doc: "Part III block 4, right: Telephone no."
+    default: ""
+    size_group: party4
+  party4_fax:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].FillText6[0]"
+    page: 3
+    doc: "Part III block 4, right: Fax no."
+    default: ""
+    size_group: party4
+  party4_email:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].FillText7[0]"
+    page: 3
+    doc: "Part III block 4, right: Email address"
+    default: ""
+    size_group: party4
+
+  # -- Page 3: signature block -------------------------------------------
+  sig_date:
+    map: "APP-004[0].Page3[0].sigBlock[0].FillText[0]"
+    page: 3
+    doc: "Date beside the signature --- LEAVE BLANK for signing time"
+    default: ""
+    esign: {type: date, party: filer}
+  signature:
+    page: 3
+    # No widget exists for the signature stroke; hand-authored rect on
+    # the rule right of the arrow, above (SIGNATURE OF ATTORNEY OR
+    # SELF-REPRESENTED PARTY); verified with `sc form preview app004`.
+    rect: [330, 103, 576, 125]
+    doc: "SIGNATURE OF ATTORNEY OR SELF-REPRESENTED PARTY ('This statement is prepared and submitted by') --- reserved; never machine-filled"
+    default: ""
+    esign: {type: signature, party: filer}
+
+  # -- Page 4: caption echo ----------------------------------------------
+  appellate_case_title_p4:
+    map: "APP-004[0].Page4[0].PxCaption[0].AppCaseTitle[0]"
+    page: 4
+    doc: "Page-4 header: APPELLATE CASE TITLE. Auto-binds the short title (front matter short_title, else 'petitioner v. respondent')."
+    auto: short_title
+    fit: shrink_wrap
+  appellate_case_number_p4:
+    map: "APP-004[0].Page4[0].PxCaption[0].AppCaseNumber[0]"
+    page: 4
+    doc: "Page-4 header: APPELLATE COURT CASE NUMBER --- same value as appellate_case_number. No auto binding."
+    default: ""
+
+  # -- Page 4: Proof of Service ------------------------------------------
+  pos_server_address:
+    map: "APP-004[0].Page4[0].ListI2Sub[0].List[0].ServerAddress[0]"
+    page: 4
+    doc: "POS item 2: 'My residence or business address is (specify)' --- the SERVER's address; LEAVE for the server"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+    esign: {type: text, party: server}
+  pos_mail_person_served:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3aSub[0].LI3a[0].ListIa2Sub[0].LI2a[0].li3a2a[0].MailAddressee[0]"
+    page: 4
+    doc: "POS item 3.a(2)(a): Name of person served by mail"
+    default: ""
+  pos_mail_envelope_address:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3aSub[0].LI3a[0].ListIa2Sub[0].LI2a[0].li3a2b[0].MailEnvelope[0]"
+    page: 4
+    doc: "POS item 3.a(2)(b): Address on envelope (multiline)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  pos_mail_date:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3aSub[0].LI3a[0].ListIa2Sub[0].LI2a[0].li3a2c[0].Mailing[0]"
+    page: 4
+    doc: "POS item 3.a(2)(c): Date of mailing --- normally left for the server"
+    default: ""
+  pos_mail_place:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3aSub[0].LI3a[0].ListIa2Sub[0].LI2a[0].li3a2d[0].MailingPlace[0]"
+    page: 4
+    doc: "POS item 3.a(2)(d): Place of mailing (city and state) --- normally left for the server"
+    default: ""
+  pos_personal_person_served:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3bSub[0].LI3b[0].ListIb1Sub[0].PersonServed[0]"
+    page: 4
+    doc: "POS item 3.b(1): Name of person served by personal delivery"
+    default: ""
+  pos_personal_address:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3bSub[0].LI3b[0].ListIb2Sub[0].PersonServedAddress[0]"
+    page: 4
+    doc: "POS item 3.b(2): Address where delivered (multiline)"
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  pos_personal_date:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3bSub[0].LI3b[0].ListIb3Sub[0].DateDelivered[0]"
+    page: 4
+    doc: "POS item 3.b(3): Date delivered --- normally left for the server"
+    default: ""
+  pos_personal_time:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3bSub[0].LI3b[0].ListIb4Sub[0].TimeDelivered[0]"
+    page: 4
+    doc: "POS item 3.b(4): Time delivered --- normally left for the server"
+    default: ""
+  pos_server_eservice_address:
+    map: "APP-004[0].Page4[0].ListI3[0].List3cSub[0].EServiceAdd[0]"
+    page: 4
+    doc: "POS item 3.c: 'My electronic service address is (specify)' --- the SERVER's electronic service address"
+    default: ""
+  pos_electronic_person_served:
+    map: "APP-004[0].Page4[0].ListI3[0].List3cSub[0].LI3c[0].ListIc1Sub[0].PersonServed[0]"
+    page: 4
+    doc: "POS item 3.c(1): Name of person served electronically"
+    default: ""
+  pos_electronic_address:
+    map: "APP-004[0].Page4[0].ListI3[0].List3cSub[0].LI3c[0].ListIc2Sub[0].PersonServedAddress[0]"
+    page: 4
+    doc: "POS item 3.c(2): Electronic service address of person served"
+    default: ""
+  pos_electronic_date:
+    map: "APP-004[0].Page4[0].ListI3[0].List3cSub[0].LI3c[0].ListIc3Sub[0].DateDelivered[0]"
+    page: 4
+    doc: "POS item 3.c(3): On (date) --- the date of electronic service"
+    default: ""
+  pos_sig_date:
+    map: "APP-004[0].Page4[0].PoPBlock[0].POSDate[0]"
+    page: 4
+    doc: "POS: Date beside the declaration --- LEAVE BLANK for the server at signing"
+    default: ""
+    esign: {type: date, party: server}
+  pos_print_name:
+    map: "APP-004[0].Page4[0].PoPBlock[0].Server[0]"
+    page: 4
+    doc: "POS: (TYPE OR PRINT NAME) of the declarant who served"
+    default: ""
+    esign: {type: name, party: server}
+  pos_signature:
+    page: 4
+    # Hand-authored rect (no widget): the rule right of the arrow, above
+    # (SIGNATURE OF DECLARANT); verified with `sc form preview app004`.
+    rect: [345, 80, 575, 102]
+    doc: "POS: SIGNATURE OF DECLARANT --- reserved for the server; never machine-filled"
+    default: ""
+    esign: {type: signature, party: server}
+
+checkboxes:
+  # -- Page 1, Part I item 1.a: what the appeal is from -----------------------
+  appeal_from_jury_trial:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': judgment after jury trial"
+  appeal_from_court_trial:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': judgment after court trial"
+  appeal_from_default_judgment:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox3[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': default judgment"
+  appeal_from_summary_judgment:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox4[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': judgment after an order granting a summary judgment motion"
+  appeal_from_statutory_dismissal:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox5[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': judgment of dismissal under Code Civ. Proc., § 581d, 583.250, 583.360, or 583.430"
+  appeal_from_demurrer_dismissal:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox6[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': judgment of dismissal after an order sustaining a demurrer"
+  appeal_from_order_after_judgment:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox7[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': an order after judgment under Code Civ. Proc., § 904.1(a)(2)"
+  appeal_from_904_1_a_3_13:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox35[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': an order or judgment under Code Civ. Proc., § 904.1(a)(3)-(13) (widget is named CheckBox35, not CheckBox8)"
+  appeal_from_other:
+    map: "APP-004[0].Page1[0].Item1[0].ItemaSub[0].CheckBox9[0]"
+    on_value: "/1"
+    doc: "Part I item 1.a 'Appeal is from': Other (pair with appeal_from_other_desc)"
+  # -- Page 1, Part I items 1.b-3: yes/no pairs (same field name, two widgets, on-states /1 and /2)
+  disposes_all_yes:
+    map: "APP-004[0].Page1[0].Item1[0].ItembSub[0].DisposeAll[0]"
+    on_value: "/1"
+    doc: "Part I item 1.b: Yes --- the judgment disposes of all causes of action, including all cross-actions between the parties"
+  disposes_all_no:
+    map: "APP-004[0].Page1[0].Item1[0].ItembSub[0].DisposeAll[1]"
+    on_value: "/2"
+    doc: "Part I item 1.b: No (then give appealability_explanation)"
+  post_trial_motion_yes:
+    map: "APP-004[0].Page1[0].List2[0].List2cSub[0].MotionMadeDenied[0]"
+    on_value: "/1"
+    doc: "Part I item 2.c: Yes --- a motion for new trial, JNOV, reconsideration, or to vacate the judgment was made and denied (then post_trial_motion_type and the item 2.c dates)"
+  post_trial_motion_no:
+    map: "APP-004[0].Page1[0].List2[0].List2cSub[0].MotionMadeDenied[1]"
+    on_value: "/2"
+    doc: "Part I item 2.c: No"
+  notice_is_appeal:
+    map: "APP-004[0].Page1[0].List2[0].List2dSub[0].ApplXappl_cb[0]"
+    on_value: "/1"
+    doc: "Part I item 2.d: 'Date notice of [x] appeal' filed"
+  notice_is_cross_appeal:
+    map: "APP-004[0].Page1[0].List2[0].List2dSub[0].ApplXappl_cb[1]"
+    on_value: "/2"
+    doc: "Part I item 2.d: 'Date notice of [x] cross-appeal' filed"
+  stay_yes:
+    map: "APP-004[0].Page1[0].List3Sub[0].Item3Sub[0].RelatedBankruptcy[0]"
+    on_value: "/1"
+    doc: "Part I item 3: Yes --- there is a related bankruptcy case or a court-ordered stay that affects this appeal (attach the bankruptcy petition without attachments and any stay order)"
+  stay_no:
+    map: "APP-004[0].Page1[0].List3Sub[0].Item3Sub[0].RelatedBankruptcy[1]"
+    on_value: "/2"
+    doc: "Part I item 3: No"
+  # -- Page 2, Part I item 4: appellate case history (widget pair is misnamed ServiceReq)
+  related_appeal_yes:
+    map: "APP-004[0].Page2[0].List4Sub[0].Item4Sub[0].ServiceReq[0]"
+    on_value: "/1"
+    doc: "Part I item 4: Yes --- an appeal, writ, or other proceeding related to this case is or was pending in a California appellate court (then the related_* fields)"
+  related_appeal_no:
+    map: "APP-004[0].Page2[0].List4Sub[0].Item4Sub[0].ServiceReq[1]"
+    on_value: "/2"
+    doc: "Part I item 4: No"
+  # -- Page 2, Part I item 5: service on the Attorney General or other public officer
+  ag_service_yes:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].Ch1[0]"
+    on_value: "/1"
+    doc: "Part I item 5: Yes --- service of documents on the Attorney General or other nonparty public officer or agency is required under rule 8.29 or a statute (then check the rule or statute that applies)"
+  ag_service_no:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].Ch1[1]"
+    on_value: "/2"
+    doc: "Part I item 5: No"
+  service_rule_8_29:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].leftSub[0].CheckBox50[0]"
+    on_value: "/1"
+    doc: "Part I item 5: Rule 8.29 (e.g., constitutional challenge; state or county party)"
+  service_bpc_16750_2:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].leftSub[0].CheckBox50[1]"
+    on_value: "/2"
+    doc: "Part I item 5: Bus. & Prof. Code, § 16750.2 (Antitrust)"
+  service_bpc_17209:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].leftSub[0].CheckBox50[2]"
+    on_value: "/3"
+    doc: "Part I item 5: Bus. & Prof. Code, § 17209 (Unfair Competition Act)"
+  service_bpc_17536_5:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].leftSub[0].CheckBox50[3]"
+    on_value: "/4"
+    doc: "Part I item 5: Bus. & Prof. Code, § 17536.5 (False advertising)"
+  service_civ_51_1:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].leftSub[0].CheckBox50[4]"
+    on_value: "/5"
+    doc: "Part I item 5: Civ. Code, § 51.1 (Unruh, Ralph, or Bane Civil Rights Acts; antiboycott cause of action; sexual harassment in business or professional relations; civil rights action by district attorney)"
+  service_civ_55_2:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].leftSub[0].CheckBox50[5]"
+    on_value: "/6"
+    doc: "Part I item 5: Civ. Code, § 55.2 (Disabled access to public conveyances, accommodations, and housing)"
+  service_ccp_1355:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[0]"
+    on_value: "/7"
+    doc: "Part I item 5: Code Civ. Proc., § 1355 (Escheat)"
+  service_gov_946_6:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[1]"
+    on_value: "/8"
+    doc: "Part I item 5: Gov. Code, § 946.6(d) (Actions against public entities)"
+  service_gov_4461:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[2]"
+    on_value: "/9"
+    doc: "Part I item 5: Gov. Code, § 4461 (Disabled access to public buildings)"
+  service_gov_12656:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[3]"
+    on_value: "/10"
+    doc: "Part I item 5: Gov. Code, § 12656(a) (False Claims Act)"
+  service_hsc_19954_5:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[4]"
+    on_value: "/11"
+    doc: "Part I item 5: Health & Saf. Code, § 19954.5 (Accessible seating and accommodations)"
+  service_hsc_19959_5:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[5]"
+    on_value: "/12"
+    doc: "Part I item 5: Health & Saf. Code, § 19959.5 (Disabled access to privately funded public accommodations)"
+  service_prc_21167_7:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[6]"
+    on_value: "/13"
+    doc: "Part I item 5: Pub. Resources Code, § 21167.7 (CEQA)"
+  service_other:
+    map: "APP-004[0].Page2[0].List5Sub[0].Item5Sub[0].rightSub[0].CheckBox50[7]"
+    on_value: "/14"
+    doc: "Part I item 5: Other (specify statute) (pair with service_other_statute)"
+  # -- Page 2, Part II item 1: nature of action (check all that apply) --------
+  nature_conservatorship:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1a[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.a Conservatorship"
+  nature_contract:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1b[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.b Contract"
+  nature_eminent_domain:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1c[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.c Eminent domain"
+  nature_equitable:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1d[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.d Equitable action"
+  equitable_declaratory_relief:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1d[0].List1d[0].Item1d1[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.d(1) Declaratory relief"
+  equitable_other:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1d[0].List1d[0].Item1d2[0].CheckBox[0]"
+    on_value: "/2"
+    doc: "Part II item 1.d(2) Other (describe) (pair with equitable_other_desc; on-state /2)"
+  nature_family_law:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1e[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.e Family law"
+  nature_guardianship:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1f[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.f Guardianship"
+  nature_probate:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1g[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.g Probate"
+  nature_real_property:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1h[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.h Real property rights"
+  real_property_title:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1h[0].List1h[0].Item1h1[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.h(1) Title of real property"
+  real_property_other:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1h[0].List1h[0].Item1h2[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.h(2) Other (describe) (pair with real_property_other_desc)"
+  nature_tort:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1i[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.i Tort"
+  tort_medical_malpractice:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1i[0].List1i[0].Item1i1[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.i(1) Medical malpractice"
+  tort_product_liability:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1i[0].List1i[0].Item1i2[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.i(2) Product liability"
+  tort_other_personal_injury:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1i[0].List1i[0].Item1i3[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.i(3) Other personal injury"
+  tort_personal_property:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1i[0].List1i[0].Item1i4[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.i(4) Personal property"
+  tort_other:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1i[0].List1i[0].Item1i5[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.i(5) Other tort (describe) (pair with tort_other_desc)"
+  nature_trust:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1j[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.j Trust proceedings"
+  nature_writ:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1k[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.k Writ proceedings in superior court"
+  writ_mandate:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1k[0].List1k[0].Item1k1[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.k(1) Mandate (Code Civ. Proc., § 1085)"
+  writ_administrative_mandate:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1k[0].List1k[0].Item1k2[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.k(2) Administrative mandate (Code Civ. Proc., § 1094.5)"
+  writ_prohibition:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1k[0].List1k[0].Item1k3[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.k(3) Prohibition (Code Civ. Proc., § 1102)"
+  writ_other:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1k[0].List1k[0].Item1k4[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.k(4) Other (describe) (pair with writ_other_desc)"
+  nature_other:
+    map: "APP-004[0].Page2[0].ListI1Sub[0].Item1l[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 1.l Other action (describe) (pair with nature_other_desc)"
+  calendar_preference:
+    map: "APP-004[0].Page2[0].List2[0].li2[0].CheckBox[0]"
+    on_value: "/1"
+    doc: "Part II item 2: This appeal is eligible for calendar preference/priority on appeal (then calendar_preference_authority)"
+  # -- Page 3, Part III: party and attorney information ----------------------
+  part_iii_attached:
+    map: "APP-004[0].Page3[0].Heading_H2[0].Ch30[0]"
+    on_value: "/1"
+    doc: "Part III: 'Responses to Part III are attached instead of below'"
+  party1_appellant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Part III block 1: Appellate court designation --- Appellant"
+  party1_respondent:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Part III block 1: Appellate court designation --- Respondent"
+  party1_plaintiff:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].CheckBox3[0]"
+    on_value: "/1"
+    doc: "Part III block 1: Trial court designation --- Plaintiff"
+  party1_defendant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].CheckBox4[0]"
+    on_value: "/1"
+    doc: "Part III block 1: Trial court designation --- Defendant"
+  party1_trial_other:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].PartyInfo[0].CheckBox5[0]"
+    on_value: "/1"
+    doc: "Part III block 1: Trial court designation --- Other (specify) (pair with party1_trial_other_desc)"
+  party1_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].CheckBox40[0]"
+    on_value: "/1"
+    doc: "Part III block 1: Represented by attorney (then the attorney's name, bar number, firm and contact details)"
+  party1_self_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo1[0].ReprInfo[0].CheckBox40[1]"
+    on_value: "/2"
+    doc: "Part III block 1: Self-represented (then the party's own mailing address, telephone, fax and email)"
+  party2_appellant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Part III block 2: Appellate court designation --- Appellant"
+  party2_respondent:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Part III block 2: Appellate court designation --- Respondent"
+  party2_plaintiff:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].CheckBox3[0]"
+    on_value: "/1"
+    doc: "Part III block 2: Trial court designation --- Plaintiff"
+  party2_defendant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].CheckBox4[0]"
+    on_value: "/1"
+    doc: "Part III block 2: Trial court designation --- Defendant"
+  party2_trial_other:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].PartyInfo_sf[0].CheckBox5[0]"
+    on_value: "/1"
+    doc: "Part III block 2: Trial court designation --- Other (specify) (pair with party2_trial_other_desc)"
+  party2_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].CheckBox41[0]"
+    on_value: "/1"
+    doc: "Part III block 2: Represented by attorney (then the attorney's name, bar number, firm and contact details)"
+  party2_self_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo2[0].ReprInfo[0].CheckBox41[1]"
+    on_value: "/2"
+    doc: "Part III block 2: Self-represented (then the party's own mailing address, telephone, fax and email)"
+  party3_appellant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Part III block 3: Appellate court designation --- Appellant"
+  party3_respondent:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Part III block 3: Appellate court designation --- Respondent"
+  party3_plaintiff:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].CheckBox3[0]"
+    on_value: "/1"
+    doc: "Part III block 3: Trial court designation --- Plaintiff"
+  party3_defendant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].CheckBox4[0]"
+    on_value: "/1"
+    doc: "Part III block 3: Trial court designation --- Defendant"
+  party3_trial_other:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].PartyInfo[0].CheckBox5[0]"
+    on_value: "/1"
+    doc: "Part III block 3: Trial court designation --- Other (specify) (pair with party3_trial_other_desc)"
+  party3_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].CheckBox42[0]"
+    on_value: "/1"
+    doc: "Part III block 3: Represented by attorney (then the attorney's name, bar number, firm and contact details)"
+  party3_self_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo[0].ReprInfo[0].CheckBox42[1]"
+    on_value: "/2"
+    doc: "Part III block 3: Self-represented (then the party's own mailing address, telephone, fax and email)"
+  party4_appellant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].CheckBox1[0]"
+    on_value: "/1"
+    doc: "Part III block 4: Appellate court designation --- Appellant"
+  party4_respondent:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].CheckBox2[0]"
+    on_value: "/1"
+    doc: "Part III block 4: Appellate court designation --- Respondent"
+  party4_plaintiff:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].CheckBox3[0]"
+    on_value: "/1"
+    doc: "Part III block 4: Trial court designation --- Plaintiff"
+  party4_defendant:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].CheckBox4[0]"
+    on_value: "/1"
+    doc: "Part III block 4: Trial court designation --- Defendant"
+  party4_trial_other:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].PartyInfo_sf[0].CheckBox5[0]"
+    on_value: "/1"
+    doc: "Part III block 4: Trial court designation --- Other (specify) (pair with party4_trial_other_desc)"
+  party4_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].CheckBox44[0]"
+    on_value: "/1"
+    doc: "Part III block 4: Represented by attorney (then the attorney's name, bar number, firm and contact details)"
+  party4_self_represented:
+    map: "APP-004[0].Page3[0].PartyAttyInfo_sf[0].ReprInfo[0].CheckBox44[1]"
+    on_value: "/2"
+    doc: "Part III block 4: Self-represented (then the party's own mailing address, telephone, fax and email)"
+  additional_pages_attached:
+    map: "APP-004[0].Page3[0].sigBlock[0].Ch31[0]"
+    on_value: "/1"
+    doc: "Part III foot: 'Additional pages attached' (more than four parties)"
+  # -- Page 4: Proof of Service --------------------------------------------
+  pos_heading_mail:
+    map: "APP-004[0].Page4[0].Heading_H2[0].ServiceBy[0]"
+    on_value: "/1"
+    doc: "POS heading: Mail"
+  pos_heading_personal:
+    map: "APP-004[0].Page4[0].Heading_H2[0].ServiceBy[1]"
+    on_value: "/2"
+    doc: "POS heading: Personal Service"
+  pos_heading_electronic:
+    map: "APP-004[0].Page4[0].Heading_H2[0].ServiceBy[2]"
+    on_value: "/3"
+    doc: "POS heading: Electronic Service"
+  pos_mail:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3aSub[0].Service[0]"
+    on_value: "/2"
+    doc: "POS item 3.a: Mail --- 'I am a resident of or employed in the county where the mailing occurred and am not a party to this legal action' (on-state /2)"
+  pos_mail_deposited_usps:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3aSub[0].LI3a[0].li3a1[0].LI3a1[0].li3a1a[0].MailManner[0]"
+    on_value: "/1"
+    doc: "POS item 3.a(1)(a): deposited the sealed envelope with the United States Postal Service, with the postage fully prepaid"
+  pos_mail_business_practice:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3aSub[0].LI3a[0].li3a1[0].LI3a1[0].li3a1b[0].MailManner[0]"
+    on_value: "/2"
+    doc: "POS item 3.a(1)(b): placed the envelope for collection and mailing following ordinary business practices"
+  pos_personal:
+    map: "APP-004[0].Page4[0].ListI3[0].ListI3bSub[0].Service[0]"
+    on_value: "/1"
+    doc: "POS item 3.b: Personal delivery --- 'I am not a party to this legal action' (on-state /1)"
+  pos_electronic:
+    map: "APP-004[0].Page4[0].ListI3[0].List3cSub[0].Service[0]"
+    on_value: "/3"
+    doc: "POS item 3.c: Electronic service (on-state /3)"
+
+# Static gray under-rectangle at the foot of page 4, where the stripped
+# privacy-banner widget sat. It is page content, not an annotation, so
+# the flatten leaves it behind; painted out (rect from the Warning
+# widget's own rect plus a small margin, confirmed by rendering).
+whiteouts:
+  - page: 4
+    rect: [35, 6, 249, 33]
+agent_guide: |
+  APP-004 is the mandatory Civil Case Information Statement the
+  APPELLANT files in the Court of Appeal in a civil appeal (family law
+  and probate included). What the form itself says (page 1 note and
+  page 4 notice):
+
+  - File it with the clerk of the Court of Appeal within 15 days after
+    the Court of Appeal assigns the appeal a case number.
+  - ATTACH a copy of the judgment or order being appealed that shows
+    the date it was entered (see Cal. Rules of Court, rule 8.104 for
+    the definition of "entered"). The fill does not attach it; the
+    human does.
+  - Serve a copy on the other party or parties. Service by mail or
+    personal delivery MUST be performed by someone who is not a party
+    to the appeal. Electronic service is authorized only if ordered by
+    the court or if the party served has agreed to accept it. A person
+    at least 18 years old completes page 4 and serves all pages; then
+    the original is filed.
+  - An appeal in a limited civil case goes to the appellate division
+    of the superior court, not here (this form is for the Court of
+    Appeal only).
+
+  All four pages are filed. The attorney block, trial court block and
+  superior_court_case_number resolve from standard front matter. NOT
+  auto-bound, supply in the forms block:
+
+      forms:
+        app004:
+          district: "FIRST"
+          division: "TWO"                    # blank until assigned
+          appellate_case_number: "A000000"
+          appellate_case_number_p2: "A000000"   # pages 2-4 repeat it;
+          appellate_case_number_p3: "A000000"   # each is its own field
+          appellate_case_number_p4: "A000000"
+          appellant: "JANE ROE"
+          respondent: "JOHN SMITH"
+          appeal_from_order_after_judgment: true
+          disposes_all_yes: true
+          judgment_entry_date: "November 2, 2026"
+          notice_of_entry_served_date: "November 4, 2026"
+          post_trial_motion_no: true
+          notice_is_appeal: true
+          notice_of_appeal_filed_date: "November 20, 2026"
+          stay_no: true
+          related_appeal_no: true
+          ag_service_no: true
+          nature_family_law: true
+          party1_name: "JANE ROE"
+          party1_appellant: true
+          party1_trial_other: true
+          party1_trial_other_desc: "Respondent"
+          party1_self_represented: true
+          party1_mailing_address: "PO Box 999, Example City, CA 90000"
+          party1_phone: "(555) 555-0100"
+          party1_email: "jane.roe@example.com"
+
+  appellant / respondent are the parties ON APPEAL and are never
+  guessed from the trial-court petitioner/respondent: the appellant is
+  whoever filed the notice of appeal. appellate_case_title_p2/_p3/_p4
+  auto-bind the short title ("petitioner v. respondent" unless
+  short_title is set); override if the Court of Appeal titles the case
+  differently. judges auto-binds the one assigned judge; the box asks
+  for ALL who participated, so override with the full list.
+
+  PART I. Item 1.a: check exactly one appeal_from_* box (an order after
+  judgment, e.g. a postjudgment family law order, is
+  appeal_from_order_after_judgment; appeal_from_other needs
+  appeal_from_other_desc with the authorizing code section). Item 1.b:
+  disposes_all_yes or disposes_all_no (No requires
+  appealability_explanation, which is one short line). Item 2: give
+  every applicable date (the four wider date spaces take a spelled-out
+  date; motion_filed_date and motion_denied_date are narrow boxes that
+  need a short form such as 11/20/2026); post_trial_motion_yes requires
+  post_trial_motion_type and its dates; check notice_is_appeal or
+  notice_is_cross_appeal beside notice_of_appeal_filed_date. Item 3:
+  stay_yes means attaching the bankruptcy petition (without
+  attachments) and any stay order. Item 4: related_appeal_yes requires
+  the related_* fields (more on an "attachment 4" if needed). Item 5:
+  ag_service_yes requires at least one service_* box (rule 8.29 or the
+  listed statute; service_other needs service_other_statute).
+
+  PART II. Item 1: check all nature_* boxes that apply; a sub-box
+  (equitable_*, real_property_*, tort_*, writ_*) goes with its parent
+  nature_* box. Item 2: calendar_preference plus
+  calendar_preference_authority; the form adds that a party seeking
+  preference on a non-statutory or discretionary ground must promptly
+  serve and file a motion for preference (rule 8.240).
+
+  PART III. One block per party, party1 at the top through party4; ALL
+  parties who will participate in the appeal and their attorneys of
+  record, the filer included. Left side: name, then the designation
+  boxes (partyN_appellant / partyN_respondent; partyN_plaintiff /
+  partyN_defendant / partyN_trial_other + partyN_trial_other_desc ---
+  a family law "Petitioner" or "Respondent" is Other). The free-text
+  spaces partyN_appellate_designation and partyN_trial_designation
+  normally stay blank. Right side: partyN_represented with the
+  attorney's name, bar number, firm, mailing address and contact
+  details, OR partyN_self_represented with the party's own mailing
+  address, telephone, fax and email (attorney name, bar number and
+  firm blank). More than four parties: additional_pages_attached, or
+  part_iii_attached to put the whole part on separate pages.
+
+  PROOF OF SERVICE (page 4). Check the heading box and the matching
+  item-3 box for ONE method: pos_heading_mail + pos_mail (with
+  pos_mail_deposited_usps or pos_mail_business_practice, and the
+  pos_mail_* fields), pos_heading_personal + pos_personal (pos_personal_*),
+  or pos_heading_electronic + pos_electronic
+  (pos_server_eservice_address, pos_electronic_*). Mail and personal
+  delivery recite "not a party to this legal action", so a party never
+  signs those; pre-fill only who is to be served and where, and leave
+  the server's address, dates, time, printed name and signature for
+  the server.
+
+  ALWAYS left blank by the machine: sig_date and signature (page 3),
+  pos_sig_date and pos_signature (page 4). They carry e-sign tags for
+  the filer and the server.

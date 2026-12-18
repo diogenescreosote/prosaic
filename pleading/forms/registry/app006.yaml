@@ -1,0 +1,650 @@
+# APP-006 --- Application for Extension of Time to File Brief---
+# Unlimited Civil Case (Judicial Council of California)
+#
+# Two pages, both filed in the Court of Appeal. Page 1: caption, items
+# 1-7 (which brief, current and requested due dates, rule 8.220 notice,
+# previous extensions, why no stipulation, last brief filed, the
+# record, trial-court stay). Page 2: items 8-11 (calendar preference,
+# reasons, attorney's certification, proof of service attached), the
+# applicant's declaration under penalty of perjury and signature, and
+# below a double rule the COURT'S ORDER (granted/denied, presiding
+# justice's signature), which the filer never touches.
+#
+# LiveCycle (XFA) form. Widgets were matched to the printed form by
+# position, not by name; the lying or opaque names are noted on their
+# fields below (TextField6, Text2 twice, Text1[1], and "Signature[0]",
+# which is the ORDER's date line, not a signature).
+
+form: app006
+title: Application for Extension of Time to File Brief (Unlimited Civil Case)
+domain: ca/appellate
+revision: "2025-01"           # footer: "APP-006 [Rev. January 1, 2025]"
+source_url: https://courts.ca.gov/documents/app006.pdf
+blank: app006.pdf
+technology: overlay           # draw at each widget's rect and flatten (ADR-0046)
+
+# The Print/Save/Clear buttons and the three hyperlink buttons laid
+# over rule and form numbers (rule8216, rule863, app031a) are
+# pushbuttons, stripped with the flatten; no chrome_fields list is
+# needed. The printed rule and form numbers underneath are page content
+# and survive.
+
+# E-sign roles, in signing order: the applicant (party or attorney)
+# signs the declaration on page 2. The order beneath it belongs to the
+# presiding justice and carries no e-sign tag at all.
+esign_parties: [filer]
+
+fields:
+  # -- Page 1: court line ----------------------------------------------------
+  appellate_district:
+    map: "APP-006[0].Page1[0].P1Caption[0].AppCrtInfo[0].District[0]"
+    page: 1
+    doc: >-
+      Caption: the blank between "COURT OF APPEAL" and "APPELLATE
+      DISTRICT" --- the district as an ordinal word ("FIRST", "SECOND",
+      ...). No auto binding.
+    default: ""
+  appellate_division:
+    map: "APP-006[0].Page1[0].P1Caption[0].AppCrtInfo[0].Division[0]"
+    page: 1
+    doc: >-
+      Caption: the blank after "DIVISION" --- the division as a word or
+      numeral ("THREE"). Omit for a district without divisions or
+      before a division is assigned. No auto binding.
+    default: ""
+
+  # -- Page 1: case numbers (right column) ----------------------------------
+  court_of_appeal_case_number:
+    map: "APP-006[0].Page1[0].P1Caption[0].captionSub[0].AppCaseNumber[0].AppCaseNumber[0]"
+    page: 1
+    doc: "Caption: COURT OF APPEAL CASE NUMBER (e.g. A000000). No auto binding."
+    default: ""
+  case_number:
+    map: "APP-006[0].Page1[0].P1Caption[0].captionSub[0].CaseNumber[0].CaseNumber[0]"
+    page: 1
+    doc: "Caption: SUPERIOR COURT CASE NUMBER (the trial-court number)"
+    auto: case_number
+
+  # -- Page 1: attorney or party without attorney ---------------------------
+  filer_bar_number:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].AttyBarNo[0]"
+    page: 1
+    doc: "Caption: STATE BAR NUMBER (empty when the filer is self-represented)"
+    auto: filer_bar_number
+  filer_name:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].Name[0]"
+    page: 1
+    doc: "Caption: NAME of the attorney or the party without attorney"
+    auto: filer_name_bare
+  filer_firm:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].AttyFirm[0]"
+    page: 1
+    doc: "Caption: FIRM NAME (empty when the filer is self-represented)"
+    auto: filer_firm
+  filer_street:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].Street[0]"
+    page: 1
+    doc: "Caption: STREET ADDRESS"
+    auto: filer_street
+  filer_city:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].City[0]"
+    page: 1
+    doc: "Caption: CITY"
+    auto: filer_city
+  filer_state:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].State[0]"
+    page: 1
+    doc: "Caption: STATE"
+    auto: filer_state
+  filer_zip:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].Zip[0]"
+    page: 1
+    doc: "Caption: ZIP CODE"
+    auto: filer_zip
+  phone:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].Phone[0]"
+    page: 1
+    doc: "Caption: TELEPHONE NO."
+    auto: phone
+  fax:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].Fax[0]"
+    page: 1
+    doc: "Caption: FAX NO."
+    auto: fax
+  email:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].Email[0]"
+    page: 1
+    doc: "Caption: EMAIL ADDRESS"
+    auto: email
+  attorney_for:
+    map: "APP-006[0].Page1[0].P1Caption[0].AttyInfo[0].AttyFor[0]"
+    page: 1
+    doc: "Caption: ATTORNEY FOR (name) --- or the filer's own role if self-represented"
+    auto: attorney_for
+
+  # -- Page 1: parties --------------------------------------------------------
+  # No auto binding on purpose: the appellant is whoever appealed, who
+  # may be the petitioner or the respondent below, so binding either
+  # caption key would be wrong half the time.
+  appellant:
+    map: "APP-006[0].Page1[0].P1Caption[0].TitlePartyName[0].Appellant[0]"
+    page: 1
+    doc: >-
+      Caption: APPELLANT --- the party who appealed (not necessarily
+      the plaintiff/petitioner below). No auto binding.
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  respondent:
+    map: "APP-006[0].Page1[0].P1Caption[0].TitlePartyName[0].Respondent1[0]"
+    page: 1
+    doc: >-
+      Caption: RESPONDENT --- the party responding to the appeal (not
+      necessarily the defendant/respondent below). No auto binding.
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Page 1, item 1: the request ---------------------------------------------
+  applicant_name:
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].ApplicantName[0]"
+    page: 1
+    doc: >-
+      Item 1a "I (name):" --- the person making the application (the
+      self-represented party, or the attorney)
+    auto: filer_name_bare
+  other_brief_description:
+    # Widget is named TextField6; it is the blank after item 1a's last
+    # checkbox, "supplemental or other brief (describe):".
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].TextField6[0]"
+    page: 1
+    doc: >-
+      Item 1a: description after "supplemental or other brief
+      (describe):" --- only with brief_other checked
+    default: ""
+  current_due_date:
+    map: "APP-006[0].Page1[0].LI1[0].li1b[0].Due_dt[0]"
+    page: 1
+    doc: "Item 1b: \"now due on (date):\" --- the brief's present due date"
+    default: ""
+  extended_due_date:
+    map: "APP-006[0].Page1[0].LI1[0].li1c[0].Extended[0]"
+    page: 1
+    doc: "Item 1c: \"be extended to (date):\" --- the due date requested"
+    default: ""
+  days_sought:
+    map: "APP-006[0].Page1[0].LI1[0].ExtensionsCourtDays_nu[0]"
+    page: 1
+    doc: >-
+      Item 1c: "for an extension of (total number of days sought):" ---
+      a number only; the form prints "days." after it
+    default: ""
+
+  # -- Page 1, item 3: previous extensions -------------------------------------
+  prior_stipulated_extensions_count:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].ExtensionsStipulation[0]"
+    page: 1
+    doc: >-
+      Item 3, first line: "(number of extensions):" before "extensions
+      by stipulation" --- only with previous_extensions checked
+    default: ""
+  prior_stipulated_extensions_days:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].ExtensionsStipulationDays[0]"
+    page: 1
+    doc: >-
+      Item 3, first line: "extensions by stipulation totaling (total
+      number of days):"
+    default: ""
+  prior_court_extensions_count:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].ExtensionsCourt[0]"
+    page: 1
+    doc: >-
+      Item 3, second line: "(number of extensions):" before "extensions
+      from the court"
+    default: ""
+  prior_court_extensions_days:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].ExtensionsCourtDays[0]"
+    page: 1
+    doc: >-
+      Item 3, second line: "extensions from the court totaling (total
+      number of days):"
+    default: ""
+
+  # -- Page 1, item 4: why no stipulation ---------------------------------------
+  no_stipulation_other_reason:
+    map: "APP-006[0].Page1[0].LI4[0].li4[0].NoStipOther1[0]"
+    page: 1
+    doc: >-
+      Item 4: the reason after "other reason (please specify):" ---
+      only with no_stipulation_other checked. Two short lines of room.
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Page 1, item 5: last brief filed -----------------------------------------
+  last_brief_filed_date:
+    map: "APP-006[0].Page1[0].List5[0].LI1[0].LastBrief[0]"
+    page: 1
+    doc: "Item 5: \"filed on (date):\" --- when the last brief by any party was filed"
+    default: ""
+
+  # -- Page 1, item 6: the record (three rows by three columns) -----------------
+  record_clerk_volumes:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].ClerkVolumes[0]"
+    page: 1
+    doc: "Item 6, row Appendix/Clerk's Transcript: Volumes (#)"
+    default: ""
+    size_group: record
+    align: center
+  record_clerk_pages:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].ClerkPages[0]"
+    page: 1
+    doc: "Item 6, row Appendix/Clerk's Transcript: Pages (#)"
+    default: ""
+    size_group: record
+    align: center
+  record_clerk_date_filed:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].ClerkFiled[0]"
+    page: 1
+    doc: "Item 6, row Appendix/Clerk's Transcript: Date filed"
+    default: ""
+    size_group: record
+    align: center
+  record_reporter_volumes:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].ReporterVolumes[0]"
+    page: 1
+    doc: "Item 6, row Reporter's Transcript: Volumes (#)"
+    default: ""
+    size_group: record
+    align: center
+  record_reporter_pages:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].ReporterPages[0]"
+    page: 1
+    doc: "Item 6, row Reporter's Transcript: Pages (#)"
+    default: ""
+    size_group: record
+    align: center
+  record_reporter_date_filed:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].ReporterFiled[0]"
+    page: 1
+    doc: "Item 6, row Reporter's Transcript: Date filed"
+    default: ""
+    size_group: record
+    align: center
+  record_other_volumes:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].OtherVolumes[0]"
+    page: 1
+    doc: "Item 6, row Augmentation/Other: Volumes (#)"
+    default: ""
+    size_group: record
+    align: center
+  record_other_pages:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].OtherPages[0]"
+    page: 1
+    doc: "Item 6, row Augmentation/Other: Pages (#)"
+    default: ""
+    size_group: record
+    align: center
+  record_other_date_filed:
+    map: "APP-006[0].Page1[0].List6[0].LI1[0].OtherFiled[0]"
+    page: 1
+    doc: "Item 6, row Augmentation/Other: Date filed"
+    default: ""
+    size_group: record
+    align: center
+
+  # -- Page 2: caption echo -------------------------------------------------------
+  appellant_p2:
+    map: "APP-006[0].Page2[0].Caption_Sub[0].TitlePartyName[0].Appellant[0]"
+    page: 2
+    doc: "Page-2 caption echo of APPELLANT --- supply the same value as appellant"
+    default: ""
+  respondent_p2:
+    map: "APP-006[0].Page2[0].Caption_Sub[0].TitlePartyName[0].Respondent1[0]"
+    page: 2
+    doc: "Page-2 caption echo of RESPONDENT --- supply the same value as respondent"
+    default: ""
+  court_of_appeal_case_number_p2:
+    map: "APP-006[0].Page2[0].Caption_Sub[0].CaseNumber[0].AppCaseNumber[0]"
+    page: 2
+    doc: >-
+      Page-2 caption echo of the COURT OF APPEAL CASE NUMBER --- supply
+      the same value as court_of_appeal_case_number
+    default: ""
+
+  # -- Page 2, items 8 and 9 ------------------------------------------------------
+  calendar_preference_authority:
+    map: "APP-006[0].Page2[0].List8[0].li8[0].cite[0]"
+    page: 2
+    doc: >-
+      Item 8: "(cite authority or explain):" --- the basis for calendar
+      preference/priority; only with calendar_preference checked. Two
+      lines of room.
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+  reasons:
+    map: "APP-006[0].Page2[0].List9[0].li9[0].Reasons[0]"
+    page: 2
+    doc: >-
+      Item 9: the reasons an extension is needed, stated on the form
+      (check reasons_below). The form asks that they address the Cal.
+      Rules of Court, rule 8.63 factors, including possible prejudice
+      to the parties. A large box (about 24 lines at full size). Leave
+      empty and check reasons_separate_declaration when the reasons go
+      on a separate declaration (the form suggests APP-031A).
+    default: ""
+    fit: shrink_wrap
+    align: left
+    valign: top
+
+  # -- Page 2: the applicant's declaration and signature ---------------------------
+  sig_date:
+    map: "APP-006[0].Page2[0].PoP[0].SigDate[0]"
+    page: 2
+    doc: >-
+      "Date:" under the penalty-of-perjury declaration --- LEAVE BLANK
+      for signing time
+    default: ""
+    esign: {type: date, party: filer}
+  print_name:
+    # Widget is named Text1[1].
+    map: "APP-006[0].Page2[0].PoP[0].Text1[1]"
+    page: 2
+    doc: "(TYPE OR PRINT NAME) on the rule left of the signature"
+    auto: filer_name_bare
+  signature:
+    page: 2
+    # No widget exists for the signature stroke; hand-authored rect on
+    # the rule after the black pointer, above "(SIGNATURE OF PARTY OR
+    # ATTORNEY)", verified with `sc form preview app006`.
+    rect: [340, 238, 576, 266]
+    doc: "SIGNATURE OF PARTY OR ATTORNEY --- reserved; never machine-filled"
+    default: ""
+    esign: {type: signature, party: filer}
+
+  # -- Page 2: ORDER (the court's; below the double rule) -------------------------
+  # Mapped so the descriptor accounts for every widget on the blank and
+  # so a revision that moves them is caught. Never filled by a filer and
+  # never tagged for e-signature: the presiding justice completes them.
+  order_extended_to_date:
+    map: "APP-006[0].Page2[0].Order[0].Granted[0]"
+    page: 2
+    doc: "ORDER, COURT USE ONLY --- \"granted to (date):\"; LEAVE BLANK"
+    default: ""
+  order_date:
+    # Widget is named Signature[0]; it is the "Date:" line of the
+    # order, left of the presiding justice's signature rule (which has
+    # no widget and is not mapped).
+    map: "APP-006[0].Page2[0].Order[0].Signature[0]"
+    page: 2
+    doc: "ORDER, COURT USE ONLY --- \"Date:\" of the order; LEAVE BLANK"
+    default: ""
+
+checkboxes:
+  # -- Item 1a: which brief (check one) ------------------------------------------
+  brief_aob:
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].FileTypeExt[0]"
+    on_value: "/5"
+    doc: "Item 1a: appellant's opening brief (AOB)"
+  brief_rb:
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].FileTypeExt1[0]"
+    on_value: "/4"
+    doc: "Item 1a: respondent's brief (RB)"
+  brief_rb_and_aob:
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].FileTypeExt2[0]"
+    on_value: "/3"
+    doc: >-
+      Item 1a: combined respondent's brief (RB) and appellant's opening
+      brief (AOB) (the form cites Cal. Rules of Court, rule 8.216)
+  brief_arb_and_rb:
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].FileTypeExt3[0]"
+    on_value: "/2"
+    doc: >-
+      Item 1a: combined appellant's reply brief (ARB) and respondent's
+      brief (RB) (the form cites Cal. Rules of Court, rule 8.216)
+  brief_arb:
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].FileTypeExt4[0]"
+    on_value: "/1"
+    doc: "Item 1a: appellant's reply brief (ARB)"
+  brief_other:
+    map: "APP-006[0].Page1[0].LI1[0].li1a[0].FileTypeExt5[0]"
+    on_value: "/1"
+    doc: >-
+      Item 1a: supplemental or other brief (describe) --- pair with
+      other_brief_description
+  # -- Item 2: rule 8.220 default notice -------------------------------------------
+  default_notice_received:
+    map: "APP-006[0].Page1[0].List2[0].li1[0].Rule8_220Notice[0]"
+    on_value: "/1"
+    doc: "Item 2: \"I have\" received a Cal. Rules of Court, rule 8.220 default notice"
+  default_notice_not_received:
+    map: "APP-006[0].Page1[0].List2[0].li1[0].Rule8_220Notice[1]"
+    on_value: "/2"
+    doc: "Item 2: \"I have not\" received a rule 8.220 default notice"
+  # -- Item 3: previous extensions --------------------------------------------------
+  no_previous_extensions:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].PrevExt[0]"
+    on_value: "/1"
+    doc: "Item 3: I have received no previous extensions to file this brief"
+  previous_extensions:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].PrevExt1[0]"
+    on_value: "/2"
+    doc: >-
+      Item 3: I have received the following previous extensions ---
+      pair with the prior_*_extensions_* counts
+  no_further_yes:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].NoFurther[0]"
+    on_value: "/1"
+    doc: >-
+      Item 3: Yes, the court used the words "no further" in a prior
+      order or directive granting an extension
+  no_further_no:
+    map: "APP-006[0].Page1[0].List3[0].li1[0].NoFurther1[0]"
+    on_value: "/2"
+    doc: "Item 3: No, the court did not use the words \"no further\""
+  # -- Item 4: unable to file a stipulation because ---------------------------------
+  no_stipulation_unwilling:
+    map: "APP-006[0].Page1[0].LI4[0].li4[0].StipulationUnwilling[0]"
+    on_value: "/1"
+    doc: "Item 4: the other party is unwilling to stipulate to an extension"
+  no_stipulation_max_used:
+    map: "APP-006[0].Page1[0].LI4[0].li4[0].MaxStipTimeUsed[0]"
+    on_value: "/1"
+    doc: "Item 4: the maximum stipulated time has already been used"
+  no_stipulation_other:
+    map: "APP-006[0].Page1[0].LI4[0].li4[0].NoStipOther[0]"
+    on_value: "/1"
+    doc: >-
+      Item 4: other reason (please specify) --- pair with
+      no_stipulation_other_reason
+  # -- Item 5: the last brief filed by any party was --------------------------------
+  last_brief_aob:
+    map: "APP-006[0].Page1[0].List5[0].LI1[0].LastFiled[0]"
+    on_value: "/1"
+    doc: "Item 5: AOB"
+  last_brief_rb:
+    map: "APP-006[0].Page1[0].List5[0].LI1[0].LastFiled[1]"
+    on_value: "/2"
+    doc: "Item 5: RB"
+  last_brief_rb_and_aob:
+    map: "APP-006[0].Page1[0].List5[0].LI1[0].LastFiled[2]"
+    on_value: "/3"
+    doc: "Item 5: RB and AOB"
+  last_brief_arb_and_rb:
+    map: "APP-006[0].Page1[0].List5[0].LI1[0].LastFiled[3]"
+    on_value: "/4"
+    doc: "Item 5: ARB and RB"
+  last_brief_arb:
+    map: "APP-006[0].Page1[0].List5[0].LI1[0].LastFiled[4]"
+    on_value: "/5"
+    doc: "Item 5: ARB"
+  last_brief_other:
+    map: "APP-006[0].Page1[0].List5[0].LI1[0].LastFiled[5]"
+    on_value: "/6"
+    doc: "Item 5: Other (the form gives no line to describe it)"
+  # -- Item 7 --------------------------------------------------------------------------
+  trial_court_stay:
+    # Widget is named Text2[0] (page 1); it is a checkbox.
+    map: "APP-006[0].Page1[0].List7[0].LI1[0].Text2[0]"
+    on_value: "/1"
+    doc: >-
+      Item 7: the trial court has ordered the proceedings in this case
+      stayed until this appeal is decided
+  # -- Page 2, item 8 ------------------------------------------------------------------
+  calendar_preference:
+    # Widget is named Text2[0] (page 2); it is a checkbox.
+    map: "APP-006[0].Page2[0].List8[0].li8[0].Text2[0]"
+    on_value: "/1"
+    doc: >-
+      Item 8: this appeal is eligible for, or has been granted,
+      calendar preference/priority --- pair with
+      calendar_preference_authority
+  # -- Page 2, item 9: where the reasons are stated ------------------------------------
+  reasons_below:
+    map: "APP-006[0].Page2[0].List9[0].li9[0].ReasonsWhere[0]"
+    on_value: "/1"
+    doc: "Item 9: the reasons are stated below (in the reasons field)"
+  reasons_separate_declaration:
+    map: "APP-006[0].Page2[0].List9[0].li9[0].ReasonsWhere[1]"
+    on_value: "/2"
+    doc: >-
+      Item 9: the reasons are stated on a separate declaration (the
+      form suggests Attached Declaration (Court of Appeal), form
+      APP-031A)
+  # -- Page 2: ORDER (the court's) -----------------------------------------------------
+  order_below:
+    map: "APP-006[0].Page2[0].Order[0].OrderWhere[0]"
+    on_value: "/1"
+    doc: "ORDER, COURT USE ONLY --- \"Order on Application is below\"; LEAVE BLANK"
+  order_on_separate_document:
+    map: "APP-006[0].Page2[0].Order[0].OrderWhere[1]"
+    on_value: "/2"
+    doc: >-
+      ORDER, COURT USE ONLY --- "Order on Application is on a separate
+      document"; LEAVE BLANK
+  order_granted:
+    map: "APP-006[0].Page2[0].Order[0].OrderDisp[0]"
+    on_value: "/1"
+    doc: "ORDER, COURT USE ONLY --- extension of time is granted; LEAVE BLANK"
+  order_denied:
+    map: "APP-006[0].Page2[0].Order[0].OrderDisp[1]"
+    on_value: "/2"
+    doc: "ORDER, COURT USE ONLY --- extension of time is denied; LEAVE BLANK"
+
+# Static gray under-rectangle on page 2 where the privacy banner's
+# widget sat ("For your protection and privacy, please press the Clear
+# This Form button...") --- page content, not an annotation, so the
+# flatten cannot remove it; painted over instead (same quirk and rect
+# family as other LiveCycle-era JC blanks).
+whiteouts:
+  - page: 2
+    rect: [35, 12, 248, 37]
+
+agent_guide: |
+  APP-006 asks the Court of Appeal for more time to file a brief in an
+  unlimited civil appeal. It is filed in the Court of Appeal, not the
+  superior court ("TO BE FILED IN THE COURT OF APPEAL"). Both pages are
+  filed. The form's footer cites Cal. Rules of Court, rules 8.50, 8.60,
+  8.63, 8.212 and 8.220, and its notice box says to read Judicial
+  Council form APP-001-INFO before completing it. This guide states
+  only what the form itself prints: read those rules and APP-001-INFO
+  for the deadlines and for when a stipulation can be used instead.
+
+  CAPTION. appellate_district, appellate_division and
+  court_of_appeal_case_number have no auto binding: supply them
+  ("FIRST", "THREE", "A000000"). case_number is the SUPERIOR COURT
+  number and binds automatically. The attorney/party block binds from
+  the usual filer_* front matter. appellant and respondent are NOT
+  auto-bound: the appellant is whoever appealed, who may be the
+  respondent below, so name them explicitly. Page 2 repeats the
+  caption: set appellant_p2, respondent_p2 and
+  court_of_appeal_case_number_p2 to the same values.
+
+  ITEM 1. applicant_name is the person signing (auto: the filer).
+  Check exactly ONE brief_* box for the brief whose time is to be
+  extended (brief_aob, brief_rb, brief_rb_and_aob, brief_arb_and_rb,
+  brief_arb, brief_other + other_brief_description). current_due_date
+  is when the brief is due now; extended_due_date is the date asked
+  for; days_sought is the number of days between them (digits only;
+  the form prints "days.").
+
+  ITEM 2. Exactly one of default_notice_received /
+  default_notice_not_received (a rule 8.220 default notice).
+
+  ITEM 3. Either no_previous_extensions, or previous_extensions with
+  the counts and day totals: prior_stipulated_extensions_count/_days
+  for extensions by stipulation, prior_court_extensions_count/_days for
+  extensions from the court. Then answer the "no further" question with
+  exactly one of no_further_yes / no_further_no.
+
+  ITEM 4. Why no stipulation is being filed: no_stipulation_unwilling,
+  no_stipulation_max_used, or no_stipulation_other with
+  no_stipulation_other_reason.
+
+  ITEM 5. One last_brief_* box for the last brief filed by any party,
+  and last_brief_filed_date. If no brief has been filed yet the form
+  offers no box for that: leave item 5 blank and say so in the reasons.
+
+  ITEM 6. The record, three rows (record_clerk_* for the appendix or
+  clerk's transcript, record_reporter_* for the reporter's transcript,
+  record_other_* for an augmentation or other record), each with
+  volumes, pages and date filed. Leave a row blank when there is no
+  such record.
+
+  ITEM 7. trial_court_stay only if the trial court has stayed the
+  proceedings until the appeal is decided.
+
+  ITEM 8. calendar_preference with calendar_preference_authority only
+  if the appeal has, or is eligible for, calendar preference.
+
+  ITEM 9. The heart of the application. Either reasons_below with the
+  text in reasons, or reasons_separate_declaration with the reasons on
+  an attached declaration (the form suggests APP-031A) and reasons left
+  empty. The form asks that the reasons address the rule 8.63 factors,
+  including possible prejudice to the parties. reasons shrinks and
+  wraps inside its box and does not spill to an attachment: if the fill
+  warns that it overflows, move the text to a separate declaration and
+  check reasons_separate_declaration instead.
+
+  ITEMS 10 AND 11 have nothing to fill. Item 10 is the attorney's
+  certification that a copy was delivered to the client (rule 8.60); it
+  speaks only for attorneys. Item 11 states that a proof of service on
+  all other parties is attached (rule 8.60(c)); the form suggests
+  APP-009 or APP-009E. Signing the form asserts item 11, so the proof
+  of service must actually be attached.
+
+  ALWAYS LEFT BLANK: sig_date and signature (signed and dated by the
+  applicant under penalty of perjury; e-sign areas for the filer), and
+  the whole ORDER section below the double rule (order_below,
+  order_on_separate_document, order_granted, order_denied,
+  order_extended_to_date, order_date and the presiding justice's
+  signature). The order fields exist in this descriptor only so every
+  widget is accounted for; never supply them.
+
+  Example (self-represented appellant):
+
+    forms:
+      app006:
+        appellate_district: "FIRST"
+        appellate_division: "THREE"
+        court_of_appeal_case_number: "A000000"
+        court_of_appeal_case_number_p2: "A000000"
+        appellant: "JANE ROE"
+        appellant_p2: "JANE ROE"
+        respondent: "JOHN SMITH"
+        respondent_p2: "JOHN SMITH"
+        brief_aob: true
+        current_due_date: "March 1, 2027"
+        extended_due_date: "March 31, 2027"
+        days_sought: "30"
+        default_notice_not_received: true
+        no_previous_extensions: true
+        no_further_no: true
+        no_stipulation_unwilling: true
+        reasons_below: true
+        reasons: "..."
