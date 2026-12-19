@@ -12,6 +12,16 @@ CONFIG FILE FORMAT (JSON)
   "source_pdf":  "<path relative to config file>",
   "output_pdf":  "<path relative to config file>",
 
+  // Optional: pin the schedule to one exact file. A region is a mask over
+  // particular bytes; applied to a different copy of "the same" document
+  // (a re-scan, a stamped copy, a re-served copy) its boxes can land on
+  // other words and still report success. With "source_sha256" set, the
+  // build refuses any source whose SHA-256 differs. `--pin` computes and
+  // writes it. "source_name" is a human label for the document, carried
+  // for whoever reads the schedule; nothing depends on it.
+  "source_sha256": "<64 hex digits>",
+  "source_name":   "Declaration of J. Doe, filed January 5, 2030",
+
   // Visual style — all optional, defaults shown
   "fill_color":       [1, 1, 1],     // RGB 0–1 floats; default white
   "text_color":       [0, 0, 0],     // label text color; default black
@@ -150,6 +160,7 @@ if __name__ == "__main__":
     project_python.ensure(__file__, "redact")
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -174,6 +185,38 @@ def _mtime(p: Path) -> float:
         return os.path.getmtime(p)
     except FileNotFoundError:
         return -1.0
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def pin(config_path: Path) -> int:
+    """Write the source's SHA-256 (and a default source_name) into the config."""
+    with open(config_path, encoding="utf-8") as f:
+        cfg = json.load(f)
+    source_pdf = (config_path.parent / cfg["source_pdf"]).resolve()
+    if not source_pdf.exists():
+        print(f"ERROR: source PDF not found: {source_pdf}", file=sys.stderr)
+        return 1
+    digest = file_sha256(source_pdf)
+    out: dict = {}
+    for key, value in cfg.items():
+        if key in ("source_sha256", "source_name"):
+            continue
+        out[key] = value
+        if key == "source_pdf":
+            out["source_sha256"] = digest
+            out["source_name"] = cfg.get("source_name") or source_pdf.name
+    with open(config_path, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"  pinned {config_path.name} to {source_pdf.name} ({digest[:12]})", flush=True)
+    return 0
 
 
 def is_stale(config_path: Path, source_pdf: Path, output_pdf: Path) -> tuple[bool, str]:
@@ -1079,6 +1122,18 @@ def run(config_path: Path, force: bool = False) -> int:
         print(f"ERROR: source PDF not found: {source_pdf}", file=sys.stderr)
         return 1
 
+    pinned = cfg.get("source_sha256")
+    if pinned:
+        actual = file_sha256(source_pdf)
+        if actual != str(pinned).strip().lower():
+            print(f"ERROR: {source_pdf.name} is not the file this schedule was "
+                  f"written for.\n  pinned source_sha256: {pinned}\n"
+                  f"  this file:            {actual}\n"
+                  "  Boxes placed for one copy can land on other words in "
+                  "another. Re-derive the schedule against this copy, then "
+                  "--pin it.", file=sys.stderr)
+            return 1
+
     output_pdf.parent.mkdir(parents=True, exist_ok=True)
     doc = fitz.open(str(source_pdf))
 
@@ -1155,12 +1210,19 @@ def main() -> None:
                         help="Rebuild even if output is up to date")
     parser.add_argument("--check-stale", action="store_true",
                         help="Exit 1 if output is stale, without rebuilding")
+    parser.add_argument("--pin", action="store_true",
+                        help="Write the source PDF's SHA-256 into the config "
+                             "as source_sha256, then exit; later builds "
+                             "refuse any other file")
     args = parser.parse_args()
 
     config_path = Path(args.config).resolve()
     if not config_path.exists():
         print(f"ERROR: config file not found: {config_path}", file=sys.stderr)
         sys.exit(1)
+
+    if args.pin:
+        sys.exit(pin(config_path))
 
     if args.check_stale:
         with open(config_path, encoding="utf-8") as f:
