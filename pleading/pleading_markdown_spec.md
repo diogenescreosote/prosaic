@@ -1561,7 +1561,7 @@ on that rule, named after the label. *(tested: pleading/tests/test_document_layo
 ```
 \signblock{dated}{NAME}{ROLE?}
 \signblock{decl}{NAME}{LOCATION?}{ROLE?}
-\signblock{judge}{TITLE}
+\signblock{judge}{NAME}{TITLE?}
 \signblock{letter}{Name\\Firm\\Role}
 \signblock{whereof}{NAME}{ROLE?}{INSTRUMENT?}
 ```

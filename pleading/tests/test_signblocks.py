@@ -287,3 +287,20 @@ def test_letter_signblock_carries_a_signature_field(tmp_path):
     fields = {f["name"]: f for f in sidecar["fields"]}
     assert fields["Signature 1"]["type"] == "signature"
     assert fields["Signature 1"]["role"] == "Signer 1"
+
+
+@pytest.mark.parametrize("filler", range(17, 27))
+def test_judge_title_never_separates_from_the_name(tmp_path, filler):
+    """The optional third argument prints under the judge's name and is
+    part of the block: wherever the block falls on the grid, name and
+    title share a page."""
+    body = "\n\n".join([f"Filler paragraph {i}." for i in range(filler)]
+                       + ["IT IS SO ORDERED.",
+                          "\\signblock{judge}{HON. JANE ROE}"
+                          "{Commissioner of the Superior Court}"])
+    proc = build(tmp_path, body)
+    assert proc.returncode == 0, proc.stderr
+    pages = [p for p in text_of(tmp_path).split("\f") if "HON. JANE ROE" in p]
+    assert len(pages) == 1
+    assert "Commissioner of the Superior Court" in pages[0]
+    assert "Dated: _________________" in pages[0]

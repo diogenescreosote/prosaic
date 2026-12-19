@@ -458,7 +458,9 @@ NOTARIAL_TITLES = {
 # Signature blocks are one macro with styles (ADR-0027):
 #   \signblock{dated}{NAME}{ROLE?}          Dated line + rule + name
 #   \signblock{decl}{NAME}{LOCATION?}{ROLE?} perjury execution line
-#   \signblock{judge}{TITLE}                proposed-order judge block
+#   \signblock{judge}{NAME}{TITLE?}         proposed-order judge block; the
+#       optional title ("Commissioner of the Superior Court") prints under
+#       the name and never separates from it at a page break
 #   \signblock{letter}{Name\\Firm\\Role}    letter closing
 #   \signblock{whereof}{NAME}{ROLE?}{INSTRUMENT?}
 #       "IN WITNESS WHEREOF, I, {name}, sign this {instrument} on
@@ -3128,7 +3130,8 @@ def parse_markdown_blocks(body: str, doctype: str = "pleading") -> List[Block]:
                                     spans=[TextSpan(args[2] if len(args) > 2 else ""),
                                            TextSpan(args[3] if len(args) > 3 else "")]))
             elif style == "judge":
-                blocks.append(Block("judgesignblock", args[1] if len(args) > 1 else ""))
+                blocks.append(Block("judgesignblock", args[1] if len(args) > 1 else "",
+                                    spans=[TextSpan(args[2] if len(args) > 2 else "")]))
             elif style == "letter":
                 blocks.append(Block("lettersignblock", args[1] if len(args) > 1 else ""))
             elif style == "whereof":
@@ -3258,6 +3261,16 @@ def parse_markdown_blocks(body: str, doctype: str = "pleading") -> List[Block]:
 
     flush_table()
     flush_para()
+    # A title typed as its own paragraph under a judge block is not part
+    # of the block, so a page break can fall between the name and it.
+    for i, blk in enumerate(blocks[:-1]):
+        nxt = blocks[i + 1]
+        if (blk.kind == "judgesignblock" and not (blk.spans and blk.spans[0].text)
+                and nxt.kind == "paragraph" and len(nxt.text) <= 60):
+            print(f"WARNING: the line after \\signblock{{judge}} "
+                  f"({nxt.text.strip()!r}) is a separate paragraph and can "
+                  "land on the next page; write it as the block's third "
+                  "argument: \\signblock{judge}{NAME}{TITLE}", file=sys.stderr)
     return blocks
 
 
@@ -4657,7 +4670,8 @@ class PleadingPDF:
     def _emit_judgesignblock(self, block: Block, current_line: int) -> int:
         """Render a judge signature block for proposed orders."""
         title_line = block.text
-        lines_needed = JUDGESIGNBLOCK_GRID_LINES
+        role_line = block.spans[0].text if block.spans else ""
+        lines_needed = JUDGESIGNBLOCK_GRID_LINES + (1 if role_line else 0)
         if current_line + lines_needed - 1 > self.lines_per_page:
             self.start_page()
             current_line = 1
@@ -4668,6 +4682,9 @@ class PleadingPDF:
         current_line += 2
         self.draw_text_line(current_line, title_line)
         current_line += 1
+        if role_line:
+            self.draw_text_line(current_line, role_line)
+            current_line += 1
 
         return current_line
 
@@ -5018,7 +5035,8 @@ class PleadingPDF:
         if block.kind == "whereofsignblock":
             return 2 + WHEREOF_TAIL_GRID_LINES + 1  # ~2 clause lines + tail
         if block.kind == "judgesignblock":
-            return JUDGESIGNBLOCK_GRID_LINES
+            return JUDGESIGNBLOCK_GRID_LINES + (
+                1 if block.spans and block.spans[0].text else 0)
         if block.kind == "lettersignblock":
             return LETTERSIGNBLOCK_BASE_GRID_LINES + len(block.text.split("\\n"))
         # sign/declsign: conservative — assume the role line prints.

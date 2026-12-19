@@ -1143,6 +1143,8 @@ def build_body(doc: Document, body: str, meta: dict,
                 _add_styled_para(doc, "____________________________________")
                 add_blank(doc)
                 _add_styled_para(doc, title)
+                if len(args) > 2 and args[2]:
+                    _add_styled_para(doc, args[2])
                 _keep_block_together(doc, start)
             elif style == "letter":
                 add_blank(doc)
